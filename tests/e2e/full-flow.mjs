@@ -1,0 +1,233 @@
+#!/usr/bin/env node
+// End-to-end test of the whole flow, in a real browser, across three origins:
+//   home 127.0.0.1:8080   Sandline Taxi desk localhost:8081   Creekline Metro desk [::1]:8083
+//
+// The AI model is scripted (tests/e2e/scripted-router.mjs) and the key is fake, so this
+// needs no account. Everything else is real: the runtime, consent cards, both desk
+// servers, the claim dialog.
+//
+// Needs Playwright with Chromium, which is NOT a project dependency:
+//   npm install --no-save playwright && npx playwright install chromium
+// Then, from the repository root:
+//   node tests/e2e/full-flow.mjs [output-folder]
+import { spawn } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import net from "node:net";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { ScriptedRouter } from "./scripted-router.mjs";
+
+const require = createRequire(import.meta.url);
+let chromium;
+try {
+  ({ chromium } = require("playwright"));
+} catch {
+  console.error("Playwright is not installed. Run: npm install --no-save playwright && npx playwright install chromium");
+  process.exit(2);
+}
+
+const OUT = path.resolve(process.argv[2] || "e2e-output");
+mkdirSync(OUT, { recursive: true });
+const KEY = "sk-test-not-a-real-key";
+const STAFF = "e2e-staff-token";
+const HOME = "http://127.0.0.1:8080/";
+const OWNER_NAME = "Test Owner Person";
+const OWNER_PHONE = "+971 50 123 4567";
+// Accepted answers that the visitor never types in this test. If any of them appears in a
+// response the browser receives, a secret leaked.
+const NEVER_SEEN = ["library card", "maroon", "falcon", "kitten", "student card", "football club", "camel", "Cab 214", "Mall station platform"];
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const results = { checks: [] };
+const check = (name, ok, detail = "") => {
+  results.checks.push({ name, ok: !!ok, detail });
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` (${detail})` : ""}`);
+};
+
+// Some machines (like some cloud containers) have no IPv6. Then Creekline listens on
+// 127.0.0.1:8084 and the test browser routes [::1]:8083 there; the browser still treats it
+// as the [::1]:8083 origin, so the sites run unchanged.
+const ipv6 = await new Promise((resolve) => {
+  const probe = net.createServer().once("error", () => resolve(false)).listen(0, "::1", () => probe.close(() => resolve(true)));
+});
+if (!ipv6) console.log("No IPv6 here: routing [::1]:8083 to 127.0.0.1:8084 inside the test browser.");
+
+const router = new ScriptedRouter(KEY);
+await router.listen(8791);
+const env = { ...process.env, STAFF_TOKEN: STAFF };
+const logs = {};
+const start = (name, args) => {
+  logs[name] = [];
+  const p = spawn("node", args, { env, stdio: ["ignore", "pipe", "pipe"] });
+  p.stdout.on("data", (d) => logs[name].push(...String(d).trim().split("\n")));
+  p.stderr.on("data", (d) => logs[name].push(...String(d).trim().split("\n")));
+  return p;
+};
+const procs = [
+  start("home", ["vendor/agentify-website/scripts/serve_site.mjs", "home", "--port", "8080", "--open-as", "127.0.0.1"]),
+  start("sandline", ["kit/dev-server.mjs", "orgs/sandline-taxi", "--port", "8081", "--open-as", "localhost"]),
+  start("creekline", ipv6
+    ? ["kit/dev-server.mjs", "orgs/creekline-metro", "--host", "::1", "--port", "8083"]
+    : ["kit/dev-server.mjs", "orgs/creekline-metro", "--host", "127.0.0.1", "--port", "8084"]),
+];
+
+let browser;
+try {
+  await sleep(2500);
+  browser = await chromium.launch();
+
+  // Every response body the browser gets from a desk, to scan for leaks.
+  const deskResponses = [];
+  const claimPosts = [];
+  const watch = (page) => {
+    page.on("response", async (response) => {
+      const url = response.url();
+      if (!/localhost:8081|\[::1\]:8083/.test(url)) return;
+      try { deskResponses.push({ url, body: await response.text() }); } catch { /* opaque */ }
+    });
+    page.on("request", (request) => {
+      if (request.url().endsWith("/api/claim") && request.method() === "POST") claimPosts.push({ url: request.url(), body: request.postData() });
+    });
+  };
+
+  /** Open the home page with the fake model saved, in a fresh browser profile. */
+  const openHome = async (name) => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
+    if (!ipv6) {
+      await context.route(/^http:\/\/\[::1\]:8083\//, async (route) => {
+        const req = route.request();
+        const target = req.url().replace("http://[::1]:8083", "http://127.0.0.1:8084");
+        const response = await fetch(target, { method: req.method(), headers: req.headers(), body: ["GET", "HEAD"].includes(req.method()) ? undefined : req.postData() });
+        const headers = {};
+        response.headers.forEach((v, k) => { headers[k] = v; });
+        await route.fulfill({ status: response.status, headers, body: Buffer.from(await response.arrayBuffer()) });
+      });
+    }
+    const page = await context.newPage();
+    watch(page);
+    page.on("pageerror", (e) => check(`${name}: no page errors`, false, String(e)));
+    await page.goto(HOME, { waitUntil: "load" });
+    await page.waitForSelector("#ns-key", { state: "attached", timeout: 20000 });
+    await page.evaluate(({ k, r }) => {
+      const set = (sel, v) => { const el = document.querySelector(sel); el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); };
+      set("#ns-key", k); set("#ns-router", r); set("#ns-model", "gpt-4.1-mini");
+      document.querySelector("#ns-apply").click();
+    }, { k: KEY, r: "http://127.0.0.1:8791/v1" });
+    await page.waitForFunction((k) => window.__nsweb?.engine?.byokKey === k && !!document.querySelector("#ns-send"), KEY, { timeout: 20000 });
+    return { context, page };
+  };
+
+  /** Send a message, answer consent cards, and wait for the reply to finish. */
+  const say = async (page, text, { consent = "allow", expectCards = null, onDialog = null } = {}) => {
+    const cardSel = ".ns-consent:not(.ns-action-window)";
+    const cardsBefore = await page.locator(cardSel).count();
+    const turnActive = () => page.evaluate(() => document.querySelector(".ns-inputbar")?.dataset.turnActive === "true");
+    await page.fill("#ns-input", text);
+    await page.click("#ns-send");
+    // Wait for the turn to start, then answer cards and dialogs until it ends.
+    const startBy = Date.now() + 5000;
+    while (!(await turnActive()) && Date.now() < startBy) await sleep(50);
+    const deadline = Date.now() + 60000;
+    while (Date.now() < deadline) {
+      const button = page.locator(`${cardSel} .ns-consent-actions button[data-d="${consent}"]`);
+      if (await button.count()) { await button.first().click(); continue; }
+      if (onDialog && await page.locator("dialog[open].claim-dialog").count()) { await onDialog(page); continue; }
+      if (!(await turnActive())) break;
+      await sleep(150);
+    }
+    await sleep(300);
+    const reply = await page.locator("#ns-msgs .ns-msg.bot").last().innerText();
+    if (expectCards !== null) {
+      const total = (await page.locator(cardSel).count()) - cardsBefore;
+      check(`"${text.slice(0, 40)}…": ${expectCards} consent card(s)`, total === expectCards, `saw ${total}`);
+    }
+    return reply;
+  };
+
+  // ------------------------------------------------------------ the real owner
+  {
+    const { context, page } = await openHome("owner");
+    const search = await say(page, "I lost a black leather wallet on Tuesday evening in a taxi home from the mall.", { expectCards: 2 });
+    check("search: Sandline Taxi returns the wallet ST-1042", search.includes("ST-1042"));
+    check("search: Creekline Metro returns its own black wallet CM-2207", search.includes("CM-2207"));
+    check("search: questions are shown, no details", /lining/i.test(search) && !/gym|initials|red\b/i.test(search));
+    await page.screenshot({ path: path.join(OUT, "1-search-results.png"), fullPage: false });
+
+    const verify = await say(page, "It's ST-1042. q1: my gym card, q2: my initials MS, q3: red inside", { expectCards: 1 });
+    check("verify: the owner's answers match", /"result":\s*"match"|result":"match/.test(verify) || verify.includes("match"), verify.slice(0, 120));
+    check("verify: a verification token came back", /verification_token/.test(verify));
+    await page.screenshot({ path: path.join(OUT, "2-match.png") });
+
+    let dialogShown = null;
+    const claim = await say(page, "Great, please claim it for me.", {
+      expectCards: 0,
+      onDialog: async (p) => {
+        dialogShown = await p.locator("dialog[open].claim-dialog").innerText();
+        await p.screenshot({ path: path.join(OUT, "3-claim-dialog.png") });
+        await p.fill("#claim-name", OWNER_NAME);
+        await p.fill("#claim-phone", OWNER_PHONE);
+        await p.click("dialog[open].claim-dialog button[type=submit]");
+      },
+    });
+    check("claim: the dialog names the one destination desk", !!dialogShown && dialogShown.includes("Sandline Taxi") && dialogShown.includes("localhost:8081"));
+    const codeOnPage = await page.locator(".claim-code").first().innerText().catch(() => "");
+    check("claim: a claim code is shown on the page", /^[2-9A-Z]{4}-[2-9A-Z]{4}$/.test(codeOnPage), codeOnPage);
+    check("claim: the chat reports the claim code", claim.includes(codeOnPage) && codeOnPage !== "");
+    await page.locator("#claim-codes").scrollIntoViewIfNeeded();
+    await page.screenshot({ path: path.join(OUT, "4-claim-code.png") });
+    results.claimCode = codeOnPage;
+    await context.close();
+  }
+
+  // ------------------------------------------------------------ the scammer
+  {
+    const { context, page } = await openHome("scammer");
+    await say(page, "I lost a black wallet on Tuesday in a taxi from the mall.", { consent: "always" });
+    // The scammer guesses at Sandline's phone ST-1043 (the wallet is already claimed).
+    const guesses = ["q1: a bank card, q2: no marks, q3: black", "q1: cash, q2: a scratch, q3: brown", "q1: driving licence, q2: logo, q3: blue"];
+    const outcomes = [];
+    for (const g of guesses) {
+      outcomes.push(await say(page, `It's ST-1043. ${g}`, { consent: "always" }));
+    }
+    check("scammer: 1st guess -> no_match", /no_match/.test(outcomes[0]), outcomes[0].slice(0, 80));
+    check("scammer: 2nd guess -> no_match", /no_match/.test(outcomes[1]));
+    check("scammer: 3rd guess -> locked", /locked/.test(outcomes[2]), outcomes[2].slice(0, 80));
+    check("scammer: never told which answer was wrong", outcomes.every((o) => !/q[123]\b.*(wrong|incorrect)/i.test(o)));
+    await page.screenshot({ path: path.join(OUT, "5-scammer-locked.png") });
+    await context.close();
+  }
+
+  // ------------------------------------------------------------ server-side evidence
+  const alerts = await fetch("http://localhost:8081/api/staff/alerts", { headers: { authorization: `Bearer ${STAFF}` } }).then((r) => r.json());
+  check("staff: the lockout raised a staff alert for ST-1043", alerts.alerts?.some((a) => a.item_id === "ST-1043"));
+  const redeem = await fetch("http://localhost:8081/api/staff/redeem", { method: "POST", headers: { authorization: `Bearer ${STAFF}`, "Content-Type": "application/json" }, body: JSON.stringify({ code: results.claimCode }) }).then((r) => r.json());
+  check("staff: redeeming the code shows the owner's name, once", redeem.ok && redeem.name === OWNER_NAME);
+  const again = await fetch("http://localhost:8081/api/staff/redeem", { method: "POST", headers: { authorization: `Bearer ${STAFF}`, "Content-Type": "application/json" }, body: JSON.stringify({ code: results.claimCode }) }).then((r) => r.json());
+  check("staff: the code cannot be used twice", again.ok === false);
+
+  // ------------------------------------------------------------ privacy evidence
+  const allDesk = deskResponses.map((r) => r.body).join("\n").toLowerCase();
+  const leaked = NEVER_SEEN.filter((s) => allDesk.includes(s.toLowerCase()));
+  check("privacy: no desk response contains a hidden answer or internal note", leaked.length === 0, leaked.join(", "));
+  const modelBodies = router.records.map((r) => r.body).join("\n");
+  check("privacy: the AI model never received the owner's name", !modelBodies.includes(OWNER_NAME));
+  check("privacy: the AI model never received the owner's phone", !modelBodies.includes(OWNER_PHONE));
+  check("privacy: name and phone left the page exactly once, to Sandline's claim address", claimPosts.length === 1 && claimPosts[0].url === "http://localhost:8081/api/claim" && claimPosts[0].body.includes(OWNER_NAME));
+  check("privacy: Creekline Metro never got the claim", !claimPosts.some((p) => p.url.includes("8083")));
+  check("keys: every model call carried the visitor's key to the router only", router.records.every((r) => r.authOk));
+  const deskAuth = [...logs.sandline, ...logs.creekline].join("\n");
+  check("desks: both desk servers answered MCP calls", /POST \/api\/mcp -> 200/.test(logs.sandline.join("\n")) && /POST \/api\/mcp -> 200/.test(logs.creekline.join("\n")), deskAuth ? "" : "no logs");
+  results.agentsCalled = [...new Set(router.records.map((r) => r.agent))];
+  check("agents: home's 3 agents and both desk agents all ran", ["coordinator", "intake", "claim_helper", "sandline_desk", "creekline_desk"].every((a) => results.agentsCalled.includes(a)), results.agentsCalled.join(", "));
+} catch (error) {
+  check("the test ran to the end", false, String(error).slice(0, 300));
+} finally {
+  await browser?.close();
+  for (const p of procs) p.kill();
+  await router.close();
+}
+
+writeFileSync(path.join(OUT, "result.json"), JSON.stringify(results, null, 2));
+const failed = results.checks.filter((c) => !c.ok).length;
+console.log(`\n${results.checks.length - failed} passed, ${failed} failed. Screenshots and result.json in ${OUT}`);
+process.exit(failed ? 1 : 0);
