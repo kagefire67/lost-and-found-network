@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "sandline_taxi_desk",
+      "front_man": "sandline_desk_agent",
+      "aliases": [
+        "sandline_taxi_desk",
+        "sandline_desk_agent"
+      ],
+      "url": "sandline_taxi_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

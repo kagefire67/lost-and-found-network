@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sandline Taxi Lost and Found</title>
+  <meta name="description" content="Lost and found desk for items left in Sandline Taxi cabs (fictional demo).">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <div class="demo-note"><div class="wrap">Demo project. Sandline Taxi is a fictional company.</div></div>
+  <header class="site">
+    <div class="wrap">
+      <h1>Sandline Taxi · Lost and Found</h1>
+      <p>Left something in one of our cabs? This desk can help.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="card">
+      <h2>Why we never list found items</h2>
+      <p>We don't publish what we've found, so nobody can claim an item just by reading its description. To claim, you'll answer a few questions only the owner could know. Our own server checks your answers privately.</p>
+      <p>This desk also publishes an agent, so a lost and found assistant on another site can search here for you, after you agree.</p>
+    </div>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the desk</h2>
+      <p class="assistant-note">Your messages go to the AI provider you choose in the settings below. Never type your name, phone number or the item's private details here.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use this page.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="wrap">Deployed from the Lost and Found Desk Kit. Open source (MIT).</div></footer>
+</body>
+</html>
