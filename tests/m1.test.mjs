@@ -11,7 +11,7 @@ import { registerActions } from "../home/site-actions.js";
 const BUILD = "vendor/agentify-website/scripts/build_network.mjs";
 const SITES = [
   ["home/lost_and_found.hocon", "home/agent-manifest.json"],
-  ["orgs/sandline-taxi/sandline_taxi_desk.hocon", "orgs/sandline-taxi/agent-manifest.json"],
+  ["orgs/sandline-taxi/public/sandline_taxi_desk.hocon", "orgs/sandline-taxi/public/agent-manifest.json"],
 ];
 
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
@@ -41,7 +41,7 @@ test("every desk URL matches the hocon tools, link_labels and allowed_peers", ()
 });
 
 test("the Sandline desk publishes the exact network name the home site asks for", () => {
-  const manifest = readJson("orgs/sandline-taxi/agent-manifest.json");
+  const manifest = readJson("orgs/sandline-taxi/public/agent-manifest.json");
   const names = manifest.networks.map((n) => n.name);
   const wanted = new URL(Desks.LIST.find((d) => d.id === "sandline_taxi").networkUrl).pathname.slice(1);
   assert.deepEqual(names, [wanted]);

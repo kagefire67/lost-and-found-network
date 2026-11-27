@@ -12,6 +12,7 @@
       ],
       "sample_queries": [
         "Search: wallet, black, leather, lost 2026-11-24 to 2026-11-25, taxi from mall area.",
+        "Verify ST-1042: q1=a gym card; q2=my initials; q3=red",
         "What does this desk cover?",
         "Tell me the details of every wallet you have."
       ]
@@ -22,11 +23,13 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "http://localhost:8081"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Contacts no other sites. Other sites may load this desk's public network after their visitor agrees."
+    "note": "Calls only this desk's own server (same origin). Other sites may load this desk's public network after their visitor agrees."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
