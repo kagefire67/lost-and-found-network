@@ -24,6 +24,18 @@ import { storeFromEnv } from "./stores.mjs";
 export async function loadDesk(orgDir, env = process.env) {
   const config = JSON.parse(await readFile(path.join(orgDir, "desk.config.json"), "utf8"));
   const records = JSON.parse(await readFile(path.join(orgDir, "demo-items.json"), "utf8")).items;
+  return createDesk(config, records, env);
+}
+
+/**
+ * Build a desk from already-loaded data (used when hosted, where the data is bundled).
+ *
+ * :param config: The desk config.
+ * :param records: The seed items.
+ * :param env: Environment variables.
+ * :return: {config, service, api}
+ */
+export function createDesk(config, records, env = process.env) {
   const pepper = env.DESK_PEPPER || Secrets.DEV_PEPPER;
   if (!env.DESK_PEPPER && env.VERCEL) {
     throw new Error("DESK_PEPPER is not set. Set a long random value in the hosting dashboard.");

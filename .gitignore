@@ -6,3 +6,4 @@ node_modules/
 
 # end-to-end test output
 e2e-output/
+dist/

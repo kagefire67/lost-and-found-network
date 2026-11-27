@@ -1,0 +1,8 @@
+{
+  "home": { "url": "http://127.0.0.1:8080" },
+  "desks": {
+    "sandline-taxi": { "url": "http://localhost:8081" },
+    "creekline-metro": { "url": "http://[::1]:8083" }
+  },
+  "publisherFunded": true
+}

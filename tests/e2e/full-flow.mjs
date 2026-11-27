@@ -9,8 +9,11 @@
 // Needs Playwright with Chromium, which is NOT a project dependency:
 //   npm install --no-save playwright && npx playwright install chromium
 // Then, from the repository root:
-//   node tests/e2e/full-flow.mjs [output-folder]
-import { spawn } from "node:child_process";
+//   node tests/e2e/full-flow.mjs [output-folder]          the sites as you develop them
+//   node tests/e2e/full-flow.mjs --dist [output-folder]   the packaged sites (kit/package.mjs),
+//       served like the host would, in judge mode: no key in the browser, every model call
+//       through the home site's paid proxy.
+import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import { createRequire } from "node:module";
@@ -26,7 +29,8 @@ try {
   process.exit(2);
 }
 
-const OUT = path.resolve(process.argv[2] || "e2e-output");
+const DIST = process.argv.includes("--dist");
+const OUT = path.resolve(process.argv.slice(2).filter((a) => a !== "--dist")[0] || "e2e-output");
 mkdirSync(OUT, { recursive: true });
 const KEY = "sk-test-not-a-real-key";
 const STAFF = "e2e-staff-token";
@@ -54,7 +58,19 @@ if (!ipv6) console.log("No IPv6 here: routing [::1]:8083 to 127.0.0.1:8084 insid
 
 const router = new ScriptedRouter(KEY);
 await router.listen(8791);
-const env = { ...process.env, STAFF_TOKEN: STAFF };
+const env = {
+  ...process.env,
+  STAFF_TOKEN: STAFF,
+  DESK_PEPPER: "e2e-pepper",
+  // Judge mode: the home site's proxy forwards to the scripted model with the site's key.
+  LLM_UPSTREAM_URL: "http://127.0.0.1:8791/v1",
+  LLM_API_KEY: KEY,
+  LLM_MODEL: "gpt-4.1-mini",
+};
+if (DIST) {
+  const packaged = spawnSync("node", ["kit/package.mjs", "deploy/sites.local.json"], { encoding: "utf8" });
+  if (packaged.status !== 0) throw new Error(`Packaging failed: ${packaged.stdout}${packaged.stderr}`);
+}
 const logs = {};
 const start = (name, args) => {
   logs[name] = [];
@@ -63,12 +79,15 @@ const start = (name, args) => {
   p.stderr.on("data", (d) => logs[name].push(...String(d).trim().split("\n")));
   return p;
 };
-const procs = [
+const creeklineAt = ipv6 ? ["--host", "::1", "--port", "8083"] : ["--host", "127.0.0.1", "--port", "8084"];
+const procs = DIST ? [
+  start("home", ["kit/preview.mjs", "dist/home", "--port", "8080"]),
+  start("sandline", ["kit/preview.mjs", "dist/sandline-taxi", "--port", "8081"]),
+  start("creekline", ["kit/preview.mjs", "dist/creekline-metro", ...creeklineAt]),
+] : [
   start("home", ["vendor/agentify-website/scripts/serve_site.mjs", "home", "--port", "8080", "--open-as", "127.0.0.1"]),
   start("sandline", ["kit/dev-server.mjs", "orgs/sandline-taxi", "--port", "8081", "--open-as", "localhost"]),
-  start("creekline", ipv6
-    ? ["kit/dev-server.mjs", "orgs/creekline-metro", "--host", "::1", "--port", "8083"]
-    : ["kit/dev-server.mjs", "orgs/creekline-metro", "--host", "127.0.0.1", "--port", "8084"]),
+  start("creekline", ["kit/dev-server.mjs", "orgs/creekline-metro", ...creeklineAt]),
 ];
 
 let browser;
@@ -108,6 +127,13 @@ try {
     page.on("pageerror", (e) => check(`${name}: no page errors`, false, String(e)));
     await page.goto(HOME, { waitUntil: "load" });
     await page.waitForSelector("#ns-key", { state: "attached", timeout: 20000 });
+    if (DIST) {
+      // Judge mode: no key at all. The page must be ready to chat as it is.
+      await page.waitForSelector("#ns-send", { timeout: 20000 });
+      const keyless = await page.evaluate(() => !window.__nsweb?.engine?.byokKey);
+      check(`${name}: the chat works with no key in the browser`, keyless);
+      return { context, page };
+    }
     await page.evaluate(({ k, r }) => {
       const set = (sel, v) => { const el = document.querySelector(sel); el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); };
       set("#ns-key", k); set("#ns-router", r); set("#ns-model", "gpt-4.1-mini");
@@ -214,7 +240,12 @@ try {
   check("privacy: the AI model never received the owner's phone", !modelBodies.includes(OWNER_PHONE));
   check("privacy: name and phone left the page exactly once, to Sandline's claim address", claimPosts.length === 1 && claimPosts[0].url === "http://localhost:8081/api/claim" && claimPosts[0].body.includes(OWNER_NAME));
   check("privacy: Creekline Metro never got the claim", !claimPosts.some((p) => p.url.includes("8083")));
-  check("keys: every model call carried the visitor's key to the router only", router.records.every((r) => r.authOk));
+  if (DIST) {
+    check("judge mode: every model call came through the home site's proxy, with the site's key", router.records.length > 0 && router.records.every((r) => r.authOk && r.origin === null));
+    check("judge mode: the proxy logged its calls", logs.home.some((l) => /POST \/api\/llm\/v1\/chat\/completions -> 200/.test(l)));
+  } else {
+    check("keys: every model call carried the visitor's key to the router only", router.records.every((r) => r.authOk));
+  }
   const deskAuth = [...logs.sandline, ...logs.creekline].join("\n");
   check("desks: both desk servers answered MCP calls", /POST \/api\/mcp -> 200/.test(logs.sandline.join("\n")) && /POST \/api\/mcp -> 200/.test(logs.creekline.join("\n")), deskAuth ? "" : "no logs");
   results.agentsCalled = [...new Set(router.records.map((r) => r.agent))];
