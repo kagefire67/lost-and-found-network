@@ -1,0 +1,34 @@
+{
+  "en": {
+    "demo": "Demo project. Every organisation on this site is fictional, and so is every item.",
+    "title": "Lost and Found Network",
+    "pitch": "Lost something? Report it once. Your assistant asks every taking-part lost and found desk for you, and the details that prove it's yours stay private.",
+    "how": "How it works",
+    "step1": "Tell the assistant what you lost, when and where, in English or Arabic.",
+    "step2": "It asks each desk, after you agree on a card. Desks only get general details, like \"black wallet, Tuesday, taxi\".",
+    "step3": "To claim, you answer questions only the owner could. The desk checks them on its own server.",
+    "report": "Report a lost item",
+    "report_hint": "Describe what you lost. The assistant searches the desks below for you.",
+    "note": "Your messages go to this site's AI model, or to the provider you choose in the settings below. A desk is contacted only after you agree on a card. Your name and phone go only to the one desk you approve, never to the AI.",
+    "codes": "Your claim codes",
+    "desks": "Desks you can search",
+    "today": "Today is",
+    "footer": "Open source (MIT). Built on the Worldwide Agentic Web MVP spec: the agents run in your browser."
+  },
+  "ar": {
+    "demo": "مشروع تجريبي. كل الجهات في هذا الموقع خيالية، وكذلك كل الأغراض.",
+    "title": "شبكة المفقودات",
+    "pitch": "أضعت شيئًا؟ أبلِغ مرة واحدة. يسأل مساعدك كل مكاتب المفقودات المشاركة نيابةً عنك، وتبقى التفاصيل التي تثبت ملكيتك سرية.",
+    "how": "كيف تعمل",
+    "step1": "أخبر المساعد بما أضعته، ومتى وأين، بالعربية أو الإنجليزية.",
+    "step2": "يسأل كل مكتب بعد موافقتك على بطاقة. لا تحصل المكاتب إلا على تفاصيل عامة مثل \"محفظة سوداء، الثلاثاء، تاكسي\".",
+    "step3": "للمطالبة، تجيب عن أسئلة لا يعرفها إلا المالك. يتحقق المكتب منها على خادمه الخاص.",
+    "report": "أبلِغ عن غرض مفقود",
+    "report_hint": "صف ما أضعته، وسيبحث المساعد في المكاتب أدناه نيابةً عنك.",
+    "note": "تذهب رسائلك إلى نموذج الذكاء الاصطناعي في هذا الموقع، أو إلى المزوّد الذي تختاره في الإعدادات أدناه. لا يتم التواصل مع أي مكتب إلا بعد موافقتك على بطاقة. يذهب اسمك ورقم هاتفك فقط إلى المكتب الذي توافق عليه، ولا يصلان أبدًا إلى الذكاء الاصطناعي.",
+    "codes": "رموز المطالبة الخاصة بك",
+    "desks": "المكاتب التي يمكنك البحث فيها",
+    "today": "اليوم هو",
+    "footer": "مفتوح المصدر (MIT). مبني على مواصفة الويب الوكيلي العالمي: الوكلاء يعملون في متصفحك."
+  }
+}

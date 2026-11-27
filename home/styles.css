@@ -14,11 +14,15 @@ header.site { background: var(--brand); color: #fff; padding: 28px 0 32px; }
 header.site h1 { margin: 0 0 6px; font-size: 1.9rem; }
 header.site p { margin: 0; max-width: 60ch; opacity: .92; }
 .demo-note { background: #fff7d6; border-bottom: 1px solid #e8d78c; font-size: .9rem; padding: 6px 0; }
+.demo-note .wrap { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.lang-toggle { background: transparent; border: 1px solid #b59f3b; border-radius: 999px; padding: 2px 12px; font: inherit; cursor: pointer; }
+/* Arabic and other right-to-left text inside the chat: each message picks its own direction. */
+#agent-app .ns-msg { unicode-bidi: plaintext; text-align: start; }
 main { padding: 24px 0 48px; }
 h2 { font-size: 1.3rem; margin: 32px 0 8px; }
 .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; padding: 0; list-style: none; counter-reset: step; }
 .steps li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; counter-increment: step; }
-.steps li::before { content: counter(step); display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 8px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; font-size: .85rem; }
+.steps li::before { content: counter(step); display: inline-grid; place-items: center; width: 26px; height: 26px; margin-inline-end: 8px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; font-size: .85rem; }
 #desk-list { padding: 0; list-style: none; }
 #desk-list li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; }
 #desk-list a { font-weight: 700; color: var(--brand); }
@@ -113,7 +117,7 @@ footer { border-top: 1px solid var(--line); padding: 16px 0 32px; color: var(--m
    Site h2 rules reach the heading, and the two buttons touch. A right margin keeps
    wrapped buttons lined up on the left. */
 body > dialog h2 { margin: 0 0 12px; font: 700 1.25em system-ui, sans-serif; }
-body > dialog button { margin-right: 8px; }
+body > dialog button { margin-inline-end: 8px; }
 /* site.js's dialog: the details in two columns, and a plain decline button, so the two
    choices do not look the same. */
 .assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid #888; border-radius: 12px; padding: 24px; font: 16px system-ui, sans-serif; }

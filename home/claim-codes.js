@@ -15,13 +15,17 @@ export class ClaimCodes {
     card.className = "claim-card";
     const title = document.createElement("p");
     title.className = "claim-desk";
-    title.textContent = `${claim.deskName} · item ${claim.item_id}`;
+    title.textContent = `${claim.deskName} · ${document.documentElement.lang === "ar" ? "الغرض" : "item"} ${claim.item_id}`;
     const code = document.createElement("p");
     code.className = "claim-code";
     code.textContent = claim.claim_code;
+    code.dir = "ltr";
     const note = document.createElement("p");
     const expires = new Date(claim.expires_at);
-    note.textContent = `Show this code at the desk with ${claim.bring ? "a photo ID with the same name" : "photo ID"}. It works once, until ${expires.toLocaleString()}.`;
+    const ar = document.documentElement.lang === "ar";
+    note.textContent = ar
+      ? `اعرض هذا الرمز في المكتب مع هوية تحمل الاسم نفسه. يعمل مرة واحدة، حتى ${expires.toLocaleString("ar")}.`
+      : `Show this code at the desk with a photo ID with the same name. It works once, until ${expires.toLocaleString()}.`;
     card.append(title, code, note);
     box.append(card);
     card.scrollIntoView({ behavior: "smooth", block: "nearest" });

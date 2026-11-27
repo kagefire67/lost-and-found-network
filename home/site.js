@@ -8,6 +8,26 @@
 import { ContactVault } from "./contact-vault.js";
 import { Desks } from "./desks.js";
 
+/** The claim dialog's words, in the page's current language (set by home-page.js). */
+function words(desk, destination) {
+  if (document.documentElement.lang === "ar") {
+    return {
+      title: `مشاركة بياناتك مع ${desk.name} فقط؟`,
+      intro: `أكّد ${desk.name} أنك أجبت عن أسئلة الملكية. للحصول على رمز مطالبة يُستخدم مرة واحدة، يحتاج إلى اسمك ورقم هاتفك، حتى يتواصل معك موظفوه ويتحققوا من هويتك في المكتب.`,
+      sentTo: "تُرسل فقط إلى", item: "الغرض", notSentTo: "لا تُرسل إلى", notSentToValue: "المساعد الذكي، أو المكاتب الأخرى، أو أي جهة أخرى",
+      name: "اسمك (كما في هويتك)", phone: "رقم هاتفك", share: `شارك مع ${desk.name} وأعطني الرمز`, cancel: "لا تشارك",
+      sentToValue: `${desk.name} (${destination})`,
+    };
+  }
+  return {
+    title: `Share your contact with ${desk.name} only?`,
+    intro: `${desk.name} confirmed you answered its ownership questions. To get a one-time claim code, it needs your name and phone, so its staff can reach you and check your ID at the desk.`,
+    sentTo: "Sent only to", item: "Item", notSentTo: "Not sent to", notSentToValue: "the AI assistant, other desks, or anyone else",
+    name: "Your name (as on your photo ID)", phone: "Your phone number", share: `Share with ${desk.name} and get my code`, cancel: "Don't share",
+    sentToValue: `${desk.name} (${destination})`,
+  };
+}
+
 /**
  * Boots the browser runtime in the page's assistant section.
  */
@@ -15,7 +35,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a model connected.
    */
-  static GREETING = "Tell me what you lost, roughly when, and where you last had it. I'll ask each lost and found desk for you, after you agree on a card. Keep private details, like what's inside, to yourself for now: they prove the item is yours later.";
+  static GREETING = "Tell me what you lost, roughly when, and where you last had it, in English or Arabic. I'll ask each lost and found desk for you, after you agree on a card. Keep private details, like what's inside, to yourself for now: they prove the item is yours later.";
 
   /**
    * Boot the runtime and report the result in the status line.
@@ -107,6 +127,7 @@ export class AssistantMount {
     dialog.className = "assistant-review claim-dialog";
     dialog.setAttribute("aria-labelledby", "claim-dialog-title");
     const destination = new URL(desk.claimUrl).host;
+    const w = words(desk, destination);
     // Built with DOM methods and textContent only: no HTML strings from the model.
     const h = (tag, text, cls) => {
       const el = document.createElement(tag);
@@ -114,13 +135,13 @@ export class AssistantMount {
       if (cls) el.className = cls;
       return el;
     };
-    const title = h("h2", `Share your contact with ${desk.name} only?`);
+    const title = h("h2", w.title);
     title.id = "claim-dialog-title";
     title.tabIndex = -1;
     title.autofocus = true;
-    const intro = h("p", `${desk.name} confirmed you answered its ownership questions. To get a one-time claim code, it needs your name and phone, so its staff can reach you and check your ID at the desk.`);
+    const intro = h("p", w.intro);
     const list = document.createElement("dl");
-    for (const [label, value] of [["Sent only to", `${desk.name} (${destination})`], ["Item", args.item_id], ["Not sent to", "the AI assistant, other desks, or anyone else"]]) {
+    for (const [label, value] of [[w.sentTo, w.sentToValue], [w.item, args.item_id], [w.notSentTo, w.notSentToValue]]) {
       list.append(h("dt", label), h("dd", value));
     }
     const form = document.createElement("form");
@@ -134,13 +155,13 @@ export class AssistantMount {
       wrap.append(lab, input);
       return { wrap, input };
     };
-    const name = field("claim-name", "Your name (as on your photo ID)", "text", "name");
-    const phone = field("claim-phone", "Your phone number", "tel", "tel");
+    const name = field("claim-name", w.name, "text", "name");
+    const phone = field("claim-phone", w.phone, "tel", "tel");
     phone.input.pattern = "[+0-9 ()-]{7,20}";
-    const share = h("button", `Share with ${desk.name} and get my code`);
+    const share = h("button", w.share);
     share.type = "submit";
     share.value = "share";
-    const cancel = h("button", "Don't share", "assistant-decline");
+    const cancel = h("button", w.cancel, "assistant-decline");
     cancel.type = "button";
     cancel.addEventListener("click", () => dialog.close("cancel"));
     form.append(name.wrap, phone.wrap, share, cancel);
