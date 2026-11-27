@@ -1,17 +1,40 @@
 {
   "id": "sandline-taxi",
-  "name": { "en": "Sandline Taxi", "ar": "تاكسي ساندلاين" },
-  "kind": { "en": "Taxi operator", "ar": "شركة تاكسي" },
-  "covers": { "en": "Items left in Sandline Taxi cabs anywhere in the city.", "ar": "الأغراض المنسية في سيارات تاكسي ساندلاين في أي مكان في المدينة." },
+  "name": {
+    "en": "Sandline Taxi",
+    "ar": "تاكسي ساندلاين"
+  },
+  "kind": {
+    "en": "Taxi operator",
+    "ar": "شركة تاكسي"
+  },
+  "covers": {
+    "en": "Items left in Sandline Taxi cabs anywhere in the city.",
+    "ar": "الأغراض المنسية في سيارات تاكسي ساندلاين في أي مكان في المدينة."
+  },
   "network": "sandline_taxi_desk",
+  "agent": "sandline_desk_agent",
   "publicUrl": "http://localhost:8081",
-  "claimOrigins": ["http://127.0.0.1:8080"],
+  "claimOrigins": [
+    "http://127.0.0.1:8080"
+  ],
+  "itemPrefix": "ST",
+  "theme": {
+    "primary": "#7a4a00",
+    "bg": "#fbf7f0"
+  },
+  "sampleArea": "taxi from mall area",
   "limits": {
     "attemptsPerSession": 3,
     "attemptsPerItemPerDay": 10,
     "lockAfterFailures": 3,
     "searchesPerSession": 20
   },
-  "matching": { "minCorrect": 2 },
-  "claim": { "verificationTtlMinutes": 30, "codeTtlHours": 72 }
+  "matching": {
+    "minCorrect": 2
+  },
+  "claim": {
+    "verificationTtlMinutes": 30,
+    "codeTtlHours": 72
+  }
 }

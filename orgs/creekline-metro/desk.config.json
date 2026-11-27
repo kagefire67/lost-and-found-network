@@ -13,10 +13,17 @@
     "ar": "الأغراض المنسية في قطارات مترو كريكلاين ومحطاته."
   },
   "network": "creekline_metro_desk",
+  "agent": "creekline_desk_agent",
   "publicUrl": "http://[::1]:8083",
   "claimOrigins": [
     "http://127.0.0.1:8080"
   ],
+  "itemPrefix": "CM",
+  "theme": {
+    "primary": "#1d3f8f",
+    "bg": "#f3f6fb"
+  },
+  "sampleArea": "metro from mall station",
   "limits": {
     "attemptsPerSession": 3,
     "attemptsPerItemPerDay": 10,

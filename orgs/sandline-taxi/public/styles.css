@@ -1,16 +1,50 @@
-/* Sandline Taxi lost and found desk (fictional): page styles. */
-:root { --bg: #fbf7f0; --fg: #241c12; --muted: #5c4f3d; --brand: #7a4a00; --card: #fff; --line: #e2d6c3; }
+/* Desk page styles, written by the Desk Kit from desk.config.json. Edit the template,
+   kit/templates/desk/styles.css, not a desk's copy. */
+:root {
+  --brand: #7a4a00;
+  --bg: #fbf7f0;
+  --fg: #1d1f24;
+  --muted: #535866;
+  --card: #ffffff;
+  --line: #dcdfe6;
+}
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.55 system-ui, "Segoe UI", sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.55 system-ui, "Segoe UI", Tahoma, sans-serif; }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
 header.site { background: var(--brand); color: #fff; padding: 24px 0 28px; }
 header.site h1 { margin: 0 0 4px; font-size: 1.7rem; }
 header.site p { margin: 0; opacity: .92; }
 .demo-note { background: #fff7d6; border-bottom: 1px solid #e8d78c; font-size: .9rem; padding: 6px 0; }
+.demo-note .wrap { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.lang-toggle { background: transparent; border: 1px solid #b59f3b; border-radius: 999px; padding: 2px 12px; font: inherit; cursor: pointer; }
 main { padding: 24px 0 48px; }
-h2 { font-size: 1.25rem; margin: 28px 0 8px; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; }
+h2 { font-size: 1.25rem; margin: 0 0 8px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; }
+.assistant h2 { margin-top: 28px; }
 footer { border-top: 1px solid var(--line); padding: 16px 0 32px; color: var(--muted); font-size: .9rem; }
+footer a { color: var(--brand); }
+
+/* Staff page */
+.staff label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 4px; }
+.staff input { width: 100%; padding: 8px 10px; font: inherit; border: 1px solid #9aa0ad; border-radius: 8px; background: #fff; }
+.staff button { padding: 8px 16px; border: 0; border-radius: 8px; background: var(--brand); color: #fff; font: inherit; cursor: pointer; }
+.staff .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 16px; }
+.staff fieldset { border: 1px solid var(--line); border-radius: 10px; margin: 8px 0 16px; }
+.staff .q-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 12px; border-bottom: 1px dashed var(--line); }
+.staff .q-row:last-child { border-bottom: 0; }
+.staff .inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.staff .inline input { width: auto; flex: 1 1 200px; }
+.staff .hint { color: var(--muted); font-size: .9rem; }
+.staff .ok { color: #0d6b2f; font-weight: 700; }
+.staff .bad { color: #a4161a; font-weight: 700; }
+.staff .alert { color: #8a1c1c; }
+.plain { padding-left: 18px; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { text-align: start; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+
+/* Arabic and other right-to-left text inside the chat: each message picks its own direction. */
+#agent-app .ns-msg { unicode-bidi: plaintext; text-align: start; }
 
 /* Assistant layout. Append to the site's stylesheet and set the colors to the site's palette. */
 .assistant { margin-top: 48px; }

@@ -10,7 +10,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a model connected.
    */
-  static GREETING = "This is the Sandline Taxi lost and found desk. Ask what this desk covers. In this early version, the item search is not connected yet.";
+  static GREETING = "This is the Sandline Taxi lost and found desk. Tell me what you lost, when, and where.";
 
   /**
    * Boot the runtime and report the result in the status line.

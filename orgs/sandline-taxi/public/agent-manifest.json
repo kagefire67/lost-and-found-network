@@ -5,7 +5,7 @@
       "name": "sandline_taxi_desk",
       "front_man": "sandline_desk_agent",
       "hocon": "./sandline_taxi_desk.network.json",
-      "description": "Ask the Sandline Taxi lost and found desk about items left in its cabs.",
+      "description": "Ask the Sandline Taxi lost and found desk about items left in Sandline Taxi cabs anywhere in the city.",
       "tags": [
         "agentified-website",
         "lost-and-found-desk"

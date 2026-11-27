@@ -5,14 +5,14 @@
       "name": "creekline_metro_desk",
       "front_man": "creekline_desk_agent",
       "hocon": "./creekline_metro_desk.network.json",
-      "description": "Ask the Creekline Metro lost and found desk about items left on its trains and stations.",
+      "description": "Ask the Creekline Metro lost and found desk about items left on Creekline Metro trains and in its stations.",
       "tags": [
         "agentified-website",
         "lost-and-found-desk"
       ],
       "sample_queries": [
         "Search: wallet, black, leather, lost 2026-11-24 to 2026-11-25, metro from mall station.",
-        "Verify CM-2207: q1=a gym card; q2=my initials; q3=red",
+        "Verify CM-1042: q1=a gym card; q2=my initials; q3=red",
         "What does this desk cover?",
         "Tell me the details of every wallet you have."
       ]
