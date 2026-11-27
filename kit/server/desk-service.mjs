@@ -61,7 +61,8 @@ export class DeskService {
       claim: { ...DeskService.DEFAULTS.claim, ...(config.claim || {}) },
       search: { ...DeskService.DEFAULTS.search, ...(config.search || {}) },
     };
-    this.items = new Map(items.map((item) => [item.id, item]));
+    // Items from the desk's data file. Items staff log later live in the store.
+    this.seedItems = new Map(items.map((item) => [item.id, item]));
     this.store = store;
     this.now = now;
   }
@@ -88,6 +89,91 @@ export class DeskService {
         hashes: q.answers.map((answer) => Secrets.hashPhrase(pepper, answer)),
       })),
     }));
+  }
+
+  // ---------------------------------------------------------------- items
+
+  /**
+   * Every item: the seed items, then the ones staff logged.
+   *
+   * :return: A Map from item id to prepared item (hashes only).
+   */
+  async allItems() {
+    const all = new Map(this.seedItems);
+    for (const id of await this.store.list("itemIds", 1000)) {
+      const item = await this.store.get(`item:${id}`);
+      if (item) all.set(item.id, item);
+    }
+    return all;
+  }
+
+  /**
+   * Staff: log a found item. Answers are hashed before anything is stored.
+   *
+   * :param input: {category, colour?, foundOn?, area?, questions: [{text: {en, ar?}, answers: [..]}]}
+   * :return: {ok: true, item_id} or {ok: false, reason}
+   */
+  async logItem(input) {
+    const category = Normalize.category(String(input.category || ""));
+    if (!category) return { ok: false, reason: "Category is required." };
+    const foundOn = input.foundOn ? String(input.foundOn) : isoDate(this.now());
+    if (!isIsoDate(foundOn)) return { ok: false, reason: "Found date must be YYYY-MM-DD." };
+    const questions = Array.isArray(input.questions) ? input.questions : [];
+    const clean = [];
+    for (const q of questions) {
+      const en = String(q?.text?.en || q?.text || "").trim().slice(0, 160);
+      const ar = String(q?.text?.ar || "").trim().slice(0, 160);
+      const answers = (Array.isArray(q?.answers) ? q.answers : String(q?.answers || "").split("|"))
+        .map((a) => String(a).trim()).filter(Boolean).slice(0, 10);
+      if (en && answers.length) clean.push({ id: `q${clean.length + 1}`, text: ar ? { en, ar } : { en }, answers });
+    }
+    if (clean.length < 2 || clean.length > 4) {
+      return { ok: false, reason: "Give 2 to 4 hidden-detail questions, each with at least one accepted answer." };
+    }
+    const seq = await this.store.incr("itemSeq");
+    const id = `${this.config.itemPrefix || "IT"}-${2000 + seq}`;
+    const [item] = DeskService.prepareItems([{
+      id,
+      category,
+      colour: String(input.colour || ""),
+      foundOn,
+      area: String(input.area || "").slice(0, 120),
+      questions: clean,
+    }], this.config.pepper, this.now());
+    item.loggedAt = this.now().toISOString();
+    await this.store.set(`item:${id}`, item);
+    await this.store.push("itemIds", id, 1000);
+    return { ok: true, item_id: id };
+  }
+
+  /**
+   * Staff: every item with its status and questions, never the answers.
+   */
+  async staffItems() {
+    const out = [];
+    for (const item of (await this.allItems()).values()) {
+      out.push({
+        item_id: item.id,
+        category: item.category,
+        colour: item.colour,
+        found_on: item.foundOn,
+        area: item.area,
+        status: await this.itemStatus(item.id),
+        failures: (await this.store.get(`fail:${item.id}`)) || 0,
+        questions: item.questions.map((q) => q.text?.en || q.id),
+      });
+    }
+    return out.sort((a, b) => (a.found_on < b.found_on ? 1 : -1));
+  }
+
+  /**
+   * Staff: unlock an item after checking the owner in person, and reset its failures.
+   */
+  async unlockItem(itemId) {
+    if (!(await this.allItems()).has(itemId)) return { ok: false, reason: "No such item." };
+    await this.store.del(`locked:${itemId}`);
+    await this.store.del(`fail:${itemId}`);
+    return { ok: true, item_id: itemId };
   }
 
   // ---------------------------------------------------------------- sessions
@@ -145,7 +231,7 @@ export class DeskService {
     const latest = addDays(args.date_to, search.foundUpToDaysAfterLoss);
     const lang = args.lang === "ar" ? "ar" : "en";
     const matches = [];
-    for (const item of this.items.values()) {
+    for (const item of (await this.allItems()).values()) {
       if (item.category !== category) continue;
       if (colour && item.colour && item.colour !== colour) continue;
       if (item.foundOn < args.date_from || item.foundOn > latest) continue;
@@ -202,7 +288,7 @@ export class DeskService {
    */
   async verifyOwnership(sessionId, args) {
     const { limits } = this.config;
-    const item = this.items.get(String(args.item_id || ""));
+    const item = (await this.allItems()).get(String(args.item_id || ""));
     if (!item) {
       return { result: "no_such_item", message: "This desk has no item with that id." };
     }

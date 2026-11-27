@@ -9,6 +9,9 @@
 //                           page code (never by an agent), only from origins the desk lists.
 //   POST /api/staff/redeem  Staff: redeem a claim code.       Needs the staff token.
 //   GET  /api/staff/alerts  Staff: lockout alerts.             Needs the staff token.
+//   GET  /api/staff/items   Staff: items and status, no answers. Needs the staff token.
+//   POST /api/staff/items   Staff: log a found item.            Needs the staff token.
+//   POST /api/staff/unlock  Staff: unlock an item.              Needs the staff token.
 import { DeskService } from "./desk-service.mjs";
 import { Secrets } from "./secrets.mjs";
 
@@ -77,6 +80,9 @@ export class DeskHttpApi {
       if (path === "/api/claim") return await this.claim(request);
       if (path === "/api/staff/redeem" && method === "POST") return await this.staff(request, (b) => this.service.redeemClaim(b.code));
       if (path === "/api/staff/alerts" && method === "GET") return await this.staff(request, async () => ({ ok: true, alerts: await this.service.alerts() }));
+      if (path === "/api/staff/items" && method === "GET") return await this.staff(request, async () => ({ ok: true, items: await this.service.staffItems() }));
+      if (path === "/api/staff/items" && method === "POST") return await this.staff(request, (b) => this.service.logItem(b));
+      if (path === "/api/staff/unlock" && method === "POST") return await this.staff(request, (b) => this.service.unlockItem(String(b.item_id || "")));
       return DeskHttpApi.json(404, { error: "Not found" });
     } catch (error) {
       // Never echo internals; log them on the server only.

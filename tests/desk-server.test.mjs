@@ -190,3 +190,44 @@ test("the prepared items keep only hashes, never readable answers", () => {
   assert.ok(!text.includes("gym card"));
   assert.ok(!text.includes("falcon"));
 });
+
+test("staff log a found item; it is searchable and verifiable, and stored only as hashes", async () => {
+  const { call, mcpSession, service } = makeDesk();
+  const staff = { authorization: `Bearer ${STAFF}` };
+  const logged = JSON.parse((await call("/api/staff/items", { headers: staff, body: {
+    category: "keys", colour: "silver", foundOn: "2026-11-26", area: "Cab 300",
+    questions: [
+      { text: { en: "What is on the key ring?", ar: "ماذا يوجد في الميدالية؟" }, answers: ["tiny football", "football"] },
+      { text: "How many keys are there?", answers: "three|3" },
+    ],
+  } })).body);
+  assert.equal(logged.ok, true);
+  assert.match(logged.item_id, /^ST-\d+$/);
+  const stored = JSON.stringify(await service.store.get(`item:${logged.item_id}`));
+  assert.ok(!stored.includes("football"), "answers must be stored hashed");
+  const tool = await mcpSession();
+  const found = await tool("search_items", { category: "key", date_from: "2026-11-25", date_to: "2026-11-26" });
+  assert.deepEqual(found.candidates.map((c) => c.item_id), [logged.item_id]);
+  const ar = await tool("search_items", { category: "مفاتيح", date_from: "2026-11-25", date_to: "2026-11-26", lang: "ar" });
+  assert.equal(ar.candidates[0].questions[0].text, "ماذا يوجد في الميدالية؟");
+  assert.equal((await tool("verify_ownership", { item_id: logged.item_id, answers: { q1: "a tiny football", q2: "3" } })).result, "match");
+});
+
+test("staff: logging refuses items without enough hidden-detail questions", async () => {
+  const { call } = makeDesk();
+  const out = JSON.parse((await call("/api/staff/items", { headers: { authorization: `Bearer ${STAFF}` }, body: { category: "bag", questions: [{ text: "Colour?", answers: ["red"] }] } })).body);
+  assert.equal(out.ok, false);
+});
+
+test("staff: the item list never contains answers, and unlock reopens a locked item", async () => {
+  const { call, mcpSession } = makeDesk();
+  const staff = { authorization: `Bearer ${STAFF}` };
+  const tool = await mcpSession();
+  for (let i = 0; i < 3; i += 1) await tool("verify_ownership", { item_id: "ST-1042", answers: SCAMMER });
+  const list = (await call("/api/staff/items", { method: "GET", headers: staff })).body;
+  assert.ok(!list.toLowerCase().includes("gym card") && !list.includes("maroon"));
+  assert.equal(JSON.parse(list).items.find((i) => i.item_id === "ST-1042").status, "locked");
+  assert.equal(JSON.parse((await call("/api/staff/unlock", { headers: staff, body: { item_id: "ST-1042" } })).body).ok, true);
+  const owner = await mcpSession();
+  assert.equal((await owner("verify_ownership", { item_id: "ST-1042", answers: OWNER })).result, "match");
+});
