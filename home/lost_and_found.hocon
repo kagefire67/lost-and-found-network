@@ -119,6 +119,13 @@ How to work:
 {partner_rules}
 {cruse_rules}
 """,
+            # Private context (sly_data) is deny-by-default across sites. Only this one
+            # harmless field may travel to a desk; everything else stays on this page.
+            "allow": {
+                "to_downstream": {
+                    "sly_data": ["visitor_language"]
+                }
+            },
             "tools": [
                 "intake_agent",
                 "claim_helper",

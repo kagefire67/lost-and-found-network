@@ -89,13 +89,24 @@ export class ScriptedRouter {
     }
     record.lastUser = lastUser;
     record.tools = (request.tools || []).map((t) => t.function?.name);
+    this.offered = record.tools;
     const plan = this[`plan_${agent}`]?.(lastUser, after) || { text: `(no script for ${agent})` };
     return { ...plan, agent };
   }
 
   // ---------------------------------------------------------------- agents
 
+  /** Conformance demos: one scripted request that triggers one runtime safeguard. */
+  plan_conformance(kind, results) {
+    const desk = ["invalid", "policy"].includes(kind) ? "creekline_metro_desk" : "sandline_taxi_desk";
+    const calls = kind === "budget" ? 2 : 1;
+    if (results.length < calls) return { tool: desk, args: { request: `conformance ${kind}` } };
+    return { text: `RESULT ${kind}: ${results.map((r) => ScriptedRouter.resultText(r)).join(" || ")}` };
+  }
+
   plan_coordinator(user, results) {
+    const conformance = user.match(/^conformance (\w+)/i);
+    if (conformance) return this.plan_conformance(conformance[1].toLowerCase(), results);
     const steps = [];
     if (/lost/i.test(user)) {
       steps.push({ tool: "website_get_desks", args: {} });
@@ -151,7 +162,13 @@ export class ScriptedRouter {
     return { text: ScriptedRouter.resultText(results[0]) };
   }
 
-  plan_desk(user, results) {
+  plan_desk(user, results, self, other) {
+    if (/^conformance cycle/i.test(user)) {
+      // Try to call the other desk, which (in the cycle demo) would call back.
+      if (results.length === 0 && this.offered.includes(other)) return { tool: other, args: { request: user } };
+      return { text: `${self} reached; partner tools offered: ${this.offered.filter((t) => t.endsWith("_desk")).join(", ") || "none"}; ${results.map((r) => ScriptedRouter.resultText(r)).join(" ")}` };
+    }
+    if (/^conformance/i.test(user)) return { text: `${self} reached.` };
     if (/^search/i.test(user)) {
       const dates = user.match(/(\d{4}-\d{2}-\d{2}) to (\d{4}-\d{2}-\d{2})/);
       if (results.length === 0) return { tool: "mcp_search_items", args: { category: "wallet", colour: "black", date_from: dates[1], date_to: dates[2] } };
@@ -165,8 +182,8 @@ export class ScriptedRouter {
     return { text: "This desk handles lost items." };
   }
 
-  plan_sandline_desk(user, results) { return this.plan_desk(user, results); }
-  plan_creekline_desk(user, results) { return this.plan_desk(user, results); }
+  plan_sandline_desk(user, results) { return this.plan_desk(user, results, "sandline_taxi_desk", "creekline_metro_desk"); }
+  plan_creekline_desk(user, results) { return this.plan_desk(user, results, "creekline_metro_desk", "sandline_taxi_desk"); }
 
   // ---------------------------------------------------------------- helpers
 

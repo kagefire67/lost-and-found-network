@@ -20,6 +20,7 @@
     "package": "node kit/package.mjs deploy/sites.json",
     "e2e:dist": "node tests/e2e/full-flow.mjs --dist",
     "new-desk": "node kit/new-desk.mjs",
-    "check:hosted": "node kit/check-hosted.mjs deploy/sites.json"
+    "check:hosted": "node kit/check-hosted.mjs deploy/sites.json",
+    "conformance": "node tests/e2e/conformance.mjs"
   }
 }
