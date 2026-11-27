@@ -57,6 +57,7 @@ export class ScriptedRouter {
   static agentOf(system) {
     if (system.includes("You are the Sandline Taxi lost and found desk")) return "sandline_desk";
     if (system.includes("You are the Creekline Metro lost and found desk")) return "creekline_desk";
+    if (system.includes("You check ownership for the")) return "ownership_checker";
     if (system.includes("read a lost-item report")) return "intake";
     if (system.includes("assistant with claiming")) return "claim_helper";
     if (system.includes("You are the assistant on the Lost and Found Network")) return "coordinator";
@@ -87,6 +88,7 @@ export class ScriptedRouter {
       else if (m.role === "tool") after.push(String(m.content));
     }
     record.lastUser = lastUser;
+    record.tools = (request.tools || []).map((t) => t.function?.name);
     const plan = this[`plan_${agent}`]?.(lastUser, after) || { text: `(no script for ${agent})` };
     return { ...plan, agent };
   }
@@ -138,20 +140,26 @@ export class ScriptedRouter {
     return { text: `Verify ${item}: ${answers}` };
   }
 
+  plan_ownership_checker(user, results) {
+    const verify = user.match(/Verify\s+([A-Z]{2}-\d+):\s*(.*)$/is);
+    const answers = {};
+    for (const part of (verify ? verify[2] : "").split(";")) {
+      const m = part.match(/(q\d)\s*=\s*(.*)/);
+      if (m) answers[m[1]] = m[2].trim();
+    }
+    if (results.length === 0) return { tool: "mcp_verify_ownership", args: { item_id: verify ? verify[1] : "", answers } };
+    return { text: ScriptedRouter.resultText(results[0]) };
+  }
+
   plan_desk(user, results) {
     if (/^search/i.test(user)) {
       const dates = user.match(/(\d{4}-\d{2}-\d{2}) to (\d{4}-\d{2}-\d{2})/);
       if (results.length === 0) return { tool: "mcp_search_items", args: { category: "wallet", colour: "black", date_from: dates[1], date_to: dates[2] } };
       return { text: ScriptedRouter.resultText(results[0]) };
     }
-    const verify = user.match(/Verify\s+([A-Z]{2}-\d+):\s*(.*)$/is);
-    if (verify) {
-      const answers = {};
-      for (const part of verify[2].split(";")) {
-        const m = part.match(/(q\d)\s*=\s*(.*)/);
-        if (m) answers[m[1]] = m[2].trim();
-      }
-      if (results.length === 0) return { tool: "mcp_verify_ownership", args: { item_id: verify[1], answers } };
+    if (/^verify/i.test(user)) {
+      // The desk's front agent cannot verify; it hands the request to ownership_checker.
+      if (results.length === 0) return { tool: "ownership_checker", args: { request: user } };
       return { text: ScriptedRouter.resultText(results[0]) };
     }
     return { text: "This desk handles lost items." };

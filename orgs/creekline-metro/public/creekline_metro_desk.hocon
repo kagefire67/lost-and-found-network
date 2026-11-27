@@ -47,6 +47,8 @@ This desk cannot: track a device, deliver an item, or search other organisations
 
     "tools": [
         {
+            # FRONT AGENT. Other sites' assistants and this page's visitors talk to it.
+            # It can only SEARCH. Checking ownership is the internal agent's job alone.
             "name": "creekline_desk_agent",
             "function": {
                 "description": "Lost and found desk for Creekline Metro: answers searches for items left on Creekline Metro trains and in its stations. and checks ownership privately.",
@@ -55,7 +57,7 @@ This desk cannot: track a device, deliver an item, or search other organisations
                     "properties": {
                         "request": {
                             "type": "string",
-                            "description": "A short search or question, with only general fields: category, colour, brand, date range and area. No personal details."
+                            "description": "A short search or verify request, with only general fields or the visitor's answers to this desk's questions. No personal details."
                         }
                     },
                     "required": ["request"]
@@ -67,20 +69,50 @@ You are the {site_name}. Creekline Metro is a metro operator; this desk handles 
 How to work:
 - A search request gives general fields: category, colour, a date range and an area. Call mcp_search_items with them (dates as YYYY-MM-DD; add lang "ar" if the request is in Arabic). If a required field is missing, say which one.
 - Report the result exactly: for each candidate, its item_id, found_on, status, and each question with its id and text. Say how many answers must match. If there are no candidates, say so. Never describe an item beyond that.
-- A verify request names one item_id and gives answers by question id, such as "Verify CM-1042: q1=...; q2=...; q3=...". Call mcp_verify_ownership once with that item_id and the answers keyed by question id, exactly as given. Never add, guess or change an answer, and never call it again in the same request.
-- Report the verify result exactly: "match" with the verification_token and how many minutes it is valid; "no_match" with attempts_left; "locked" or "no_attempts_left" with its message. The server never says which answer was wrong, so neither do you.
+- A verify request names one item_id and gives answers by question id, such as "Verify CM-1042: q1=...; q2=...; q3=...". Pass it unchanged to ownership_checker, once, and report its answer exactly.
 - If asked what this desk covers, say: items left on Creekline Metro trains and in its stations.
 - Answer in short plain sentences.
 """,
             # The desk's private server, on this site's own origin (no extra consent card).
-            # Before hosting, change this to the desk's https address.
+            # This address offers ONLY search_items: the server enforces least privilege.
             "tools": [
+                "ownership_checker",
                 {
-                    "url": "http://[::1]:8083/api/mcp",
-                    "tools": ["search_items", "verify_ownership"]
+                    "url": "http://[::1]:8083/api/mcp-search",
+                    "tools": ["search_items"]
                 }
             ]
-
+        },
+        {
+            # INTERNAL AGENT. The only agent that may call verify_ownership; its address
+            # offers nothing else.
+            "name": "ownership_checker",
+            "function": {
+                "description": "Checks one verify request against the desk's private server and returns only its result.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "request": {
+                            "type": "string",
+                            "description": "One verify request, such as \"Verify CM-1042: q1=...; q2=...\"."
+                        }
+                    },
+                    "required": ["request"]
+                }
+            },
+            "instructions": """
+You check ownership for the {site_name}. Your answer goes to the desk agent, not to the visitor.
+{grounding_rules}
+How to work:
+- The request names one item_id and gives answers by question id. Call mcp_verify_ownership once with that item_id and the answers keyed by question id, exactly as given. Never add, guess or change an answer, and never call it again for the same request.
+- Return the result exactly: "match" with the verification_token and how many minutes it is valid; "no_match" with attempts_left; "locked" or "no_attempts_left" with its message. The server never says which answer was wrong, so neither do you.
+""",
+            "tools": [
+                {
+                    "url": "http://[::1]:8083/api/mcp-verify",
+                    "tools": ["verify_ownership"]
+                }
+            ]
         }
     ]
 }

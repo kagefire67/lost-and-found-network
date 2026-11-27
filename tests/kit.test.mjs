@@ -38,7 +38,9 @@ test("a new desk builds from one config file and passes the spec checks", async 
   assert.equal(manifest.networks[0].name, "oasis_mall_desk");
   assert.deepEqual(manifest.allowed_peers, ["http://localhost:8085"]);
   const network = JSON.parse(await readFile(path.join(outDir, "oasis_mall_desk.network.json"), "utf8"));
-  assert.equal(network.tools[0].tools[0].url, "http://localhost:8085/api/mcp");
+  assert.equal(network.tools.length, 2, "front agent + ownership checker");
+  assert.equal(network.tools[0].tools.find((t) => t.url).url, "http://localhost:8085/api/mcp-search");
+  assert.equal(network.tools[1].tools[0].url, "http://localhost:8085/api/mcp-verify");
 });
 
 test("the same config builds a hosted copy with its https address", async () => {

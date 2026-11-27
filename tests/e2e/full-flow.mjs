@@ -247,9 +247,13 @@ try {
     check("keys: every model call carried the visitor's key to the router only", router.records.every((r) => r.authOk));
   }
   const deskAuth = [...logs.sandline, ...logs.creekline].join("\n");
-  check("desks: both desk servers answered MCP calls", /POST \/api\/mcp -> 200/.test(logs.sandline.join("\n")) && /POST \/api\/mcp -> 200/.test(logs.creekline.join("\n")), deskAuth ? "" : "no logs");
+  check("desks: both desk servers answered MCP calls", /POST \/api\/mcp-search -> 200/.test(logs.sandline.join("\n")) && /POST \/api\/mcp-verify -> 200/.test(logs.sandline.join("\n")) && /POST \/api\/mcp-search -> 200/.test(logs.creekline.join("\n")), deskAuth ? "" : "no logs");
+  const deskFrontTools = router.records.filter((r) => r.agent === "sandline_desk" || r.agent === "creekline_desk").flatMap((r) => r.tools || []);
+  const checkerTools = router.records.filter((r) => r.agent === "ownership_checker").flatMap((r) => r.tools || []);
+  check("least privilege: a desk's front agent is never offered verify_ownership", deskFrontTools.includes("mcp_search_items") && !deskFrontTools.includes("mcp_verify_ownership"));
+  check("least privilege: only the ownership checker gets verify_ownership, and not search", checkerTools.includes("mcp_verify_ownership") && !checkerTools.includes("mcp_search_items"));
   results.agentsCalled = [...new Set(router.records.map((r) => r.agent))];
-  check("agents: home's 3 agents and both desk agents all ran", ["coordinator", "intake", "claim_helper", "sandline_desk", "creekline_desk"].every((a) => results.agentsCalled.includes(a)), results.agentsCalled.join(", "));
+  check("agents: home's 3 agents and the desks' agents all ran", ["coordinator", "intake", "claim_helper", "sandline_desk", "creekline_desk", "ownership_checker"].every((a) => results.agentsCalled.includes(a)), results.agentsCalled.join(", "));
 } catch (error) {
   check("the test ran to the end", false, String(error).slice(0, 300));
 } finally {

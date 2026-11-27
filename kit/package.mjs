@@ -14,7 +14,7 @@
 //   vercel.json        hosting settings: serve public/, CORS on public agent files
 // Secrets are NOT in any of these: they are environment variables in the host's dashboard.
 import { spawnSync } from "node:child_process";
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDesk } from "./build-desk.mjs";
@@ -26,6 +26,8 @@ const VENDOR = path.join(ROOT, "vendor", "agentify-website");
 
 const DESK_ROUTES = {
   mcp: ["POST", "GET", "OPTIONS"],
+  "mcp-search": ["POST", "GET", "OPTIONS"],
+  "mcp-verify": ["POST", "GET", "OPTIONS"],
   claim: ["POST", "OPTIONS"],
   "staff/redeem": ["POST"],
   "staff/alerts": ["GET"],
@@ -152,6 +154,17 @@ async function writeCommon(outDir, kind, routes) {
   await writeFile(path.join(outDir, "package.json"), `${JSON.stringify({ private: true, type: "module", engines: { node: "22.x" } }, null, 2)}\n`);
 }
 
+/**
+ * Empty a site's package folder but keep its .vercel link, so redeploys go to the same
+ * Vercel project without asking the setup questions again.
+ */
+async function cleanSite(outDir) {
+  await mkdir(outDir, { recursive: true });
+  for (const entry of await readdir(outDir)) {
+    if (entry !== ".vercel") await rm(path.join(outDir, entry), { recursive: true, force: true });
+  }
+}
+
 function replaceAll(text, map) {
   let out = text;
   for (const [from, to] of map) out = out.split(from).join(to);
@@ -163,6 +176,7 @@ async function packageDesk(id, url, homeOrigin) {
   const outDir = path.join(DIST, id);
   const config = JSON.parse(await readFile(path.join(orgDir, "desk.config.json"), "utf8"));
   const records = JSON.parse(await readFile(path.join(orgDir, "demo-items.json"), "utf8")).items;
+  await cleanSite(outDir);
   await buildDesk({ orgDir, publicUrl: url, out: path.join(outDir, "public") });
   await writeCommon(outDir, "desk", DESK_ROUTES);
   const hosted = { ...config, publicUrl: url, claimOrigins: [homeOrigin] };
@@ -174,6 +188,7 @@ async function packageDesk(id, url, homeOrigin) {
 async function packageHome(url, desks, publisherFunded) {
   const outDir = path.join(DIST, "home");
   const pub = path.join(outDir, "public");
+  await cleanSite(outDir);
   await cp(path.join(ROOT, "home"), pub, { recursive: true });
   const origins = desks.map((d) => [d.localOrigin, d.hostedOrigin]);
   for (const file of ["desks.js", "lost_and_found.hocon", "agent-manifest.json"]) {
@@ -202,7 +217,6 @@ export async function packageAll(sitesFile) {
   const sites = JSON.parse(await readFile(sitesFile, "utf8"));
   const homeUrl = sites.home.url.replace(/\/$/, "");
   const homeOrigin = new URL(homeUrl).origin;
-  await rm(DIST, { recursive: true, force: true });
   const desks = [];
   for (const [id, desk] of Object.entries(sites.desks)) {
     desks.push(await packageDesk(id, desk.url.replace(/\/$/, ""), homeOrigin));
