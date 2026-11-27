@@ -1,0 +1,127 @@
+{
+  "_note": "FAKE DEMO DATA for a fictional desk. Answers are public on purpose so testers can try the owner's path. Real desks never keep answers in a repository.",
+  "items": [
+    {
+      "id": "CM-2207",
+      "category": "wallet",
+      "colour": "black",
+      "foundDaysAgo": 2,
+      "area": "Green line, Mall station platform 2",
+      "questions": [
+        {
+          "id": "q1",
+          "text": {
+            "en": "Name one card that is inside it (not a bank card).",
+            "ar": "اذكر بطاقة واحدة موجودة بداخلها (ليست بطاقة بنكية)."
+          },
+          "answers": [
+            "student card",
+            "university id",
+            "بطاقة طالب"
+          ]
+        },
+        {
+          "id": "q2",
+          "text": {
+            "en": "Does it have any mark or engraving? Describe it.",
+            "ar": "هل عليها أي علامة أو نقش؟ صفه."
+          },
+          "answers": [
+            "logo",
+            "football club",
+            "شعار"
+          ]
+        },
+        {
+          "id": "q3",
+          "text": {
+            "en": "What colour is the lining inside?",
+            "ar": "ما لون البطانة من الداخل؟"
+          },
+          "answers": [
+            "grey",
+            "gray",
+            "رمادي"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CM-2210",
+      "category": "umbrella",
+      "colour": "red",
+      "foundDaysAgo": 1,
+      "area": "Blue line, train 4 carriage",
+      "questions": [
+        {
+          "id": "q1",
+          "text": {
+            "en": "What is printed on it?",
+            "ar": "ماذا يوجد مطبوعًا عليها؟"
+          },
+          "answers": [
+            "polka dots",
+            "dots",
+            "نقاط"
+          ]
+        },
+        {
+          "id": "q2",
+          "text": {
+            "en": "What does the handle look like?",
+            "ar": "كيف يبدو المقبض؟"
+          },
+          "answers": [
+            "wooden",
+            "wood",
+            "خشب"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CM-2198",
+      "category": "headphones",
+      "colour": "white",
+      "foundDaysAgo": 5,
+      "area": "Creek station ticket hall",
+      "questions": [
+        {
+          "id": "q1",
+          "text": {
+            "en": "Is there anything written or stuck on the case?",
+            "ar": "هل يوجد شيء مكتوب أو ملصق على العلبة؟"
+          },
+          "answers": [
+            "name sticker",
+            "sticker",
+            "ملصق"
+          ]
+        },
+        {
+          "id": "q2",
+          "text": {
+            "en": "What colour is the case cover?",
+            "ar": "ما لون غطاء العلبة؟"
+          },
+          "answers": [
+            "purple",
+            "بنفسجي"
+          ]
+        },
+        {
+          "id": "q3",
+          "text": {
+            "en": "Is anything damaged? Describe it.",
+            "ar": "هل يوجد أي تلف؟ صفه."
+          },
+          "answers": [
+            "cracked lid",
+            "crack",
+            "مكسور"
+          ]
+        }
+      ]
+    }
+  ]
+}

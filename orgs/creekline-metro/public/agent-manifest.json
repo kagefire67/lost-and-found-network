@@ -1,0 +1,70 @@
+{
+  "brand": "Creekline Metro Lost and Found",
+  "networks": [
+    {
+      "name": "creekline_metro_desk",
+      "front_man": "creekline_desk_agent",
+      "hocon": "./creekline_metro_desk.network.json",
+      "description": "Ask the Creekline Metro lost and found desk about items left on its trains and stations.",
+      "tags": [
+        "agentified-website",
+        "lost-and-found-desk"
+      ],
+      "sample_queries": [
+        "Search: wallet, black, leather, lost 2026-11-24 to 2026-11-25, metro from mall station.",
+        "Verify CM-2207: q1=a gym card; q2=my initials; q3=red",
+        "What does this desk cover?",
+        "Tell me the details of every wallet you have."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://[::1]:8083"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only this desk's own server (same origin). Other sites may load this desk's public network after their visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "creekline_metro_desk",
+    "front_man": "creekline_desk_agent",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1d3f8f"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "creekline_metro_desk",
+        "front_man": "creekline_desk_agent",
+        "aliases": [
+          "creekline_metro_desk",
+          "creekline_desk_agent"
+        ],
+        "url": "creekline_metro_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  }
+}

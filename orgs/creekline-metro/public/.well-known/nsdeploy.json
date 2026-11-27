@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "creekline_metro_desk",
+      "front_man": "creekline_desk_agent",
+      "aliases": [
+        "creekline_metro_desk",
+        "creekline_desk_agent"
+      ],
+      "url": "creekline_metro_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
