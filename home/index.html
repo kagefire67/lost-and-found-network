@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lost and Found Network</title>
+  <meta name="description" content="Report a lost item once and search every taking-part lost and found desk.">
+  <link rel="stylesheet" href="styles.css">
+  <!-- The page's own script, then the assistant. The page works without the assistant. -->
+  <script type="module" src="app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <div class="demo-note"><div class="wrap">Demo project. Every organisation on this site is fictional, and so is every item.</div></div>
+  <header class="site">
+    <div class="wrap">
+      <h1>Lost and Found Network</h1>
+      <p>Lost something? Report it once. Your assistant asks every taking-part lost and found desk for you, and the details that prove it's yours stay private.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li>Tell the assistant what you lost, when and where, in English or Arabic.</li>
+      <li>It asks each desk, after you agree on a card. Desks only get general details, like "black wallet, Tuesday, taxi".</li>
+      <li>To claim, you answer questions only the owner could. The desk checks them on its own server.</li>
+    </ol>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Report a lost item</h2>
+      <p>Describe what you lost. The assistant searches the desks below for you.</p>
+      <p class="assistant-note">Your messages go to the AI provider you choose in the settings below. A desk is contacted only after you agree on a card, and it never gets your name or phone number.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still contact each desk from its page.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <h2>Desks you can search</h2>
+    <p>Today is <span id="today"></span>.</p>
+    <ul id="desk-list"></ul>
+  </main>
+
+  <footer><div class="wrap">Open source (MIT). Built on the Worldwide Agentic Web MVP spec: the agents run in your browser.</div></footer>
+</body>
+</html>

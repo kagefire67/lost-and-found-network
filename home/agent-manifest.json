@@ -1,0 +1,78 @@
+{
+  "brand": "Lost and Found Network",
+  "networks": [
+    {
+      "name": "lost_and_found",
+      "front_man": "search_coordinator",
+      "hocon": "./lost_and_found.network.json",
+      "description": "Report a lost item once, in plain words, and this assistant searches the lost and found desks of the organisations that take part.",
+      "tags": [
+        "agentified-website",
+        "lost-and-found"
+      ],
+      "sample_queries": [
+        "I lost a black leather wallet on Tuesday evening in a taxi home from the mall.",
+        "Which lost and found desks can you search?",
+        "How do I prove an item is mine?",
+        "Can you track my phone's location?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8081"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the lost and found desks in allowed_peers, each after the visitor agrees on a consent card."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "lost_and_found",
+    "front_man": "search_coordinator",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f5c5c"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "lost_and_found",
+        "front_man": "search_coordinator",
+        "aliases": [
+          "lost_and_found",
+          "search_coordinator"
+        ],
+        "url": "lost_and_found"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_desks"
+    ]
+  }
+}

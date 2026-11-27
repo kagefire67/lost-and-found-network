@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "lost_and_found"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

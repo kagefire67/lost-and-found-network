@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "lost_and_found",
+      "front_man": "search_coordinator",
+      "aliases": [
+        "lost_and_found",
+        "search_coordinator"
+      ],
+      "url": "lost_and_found"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
