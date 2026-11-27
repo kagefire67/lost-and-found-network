@@ -1,0 +1,192 @@
+// Desk server tests: the security rules the whole project depends on.
+// Run with: npm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { DeskService } from "../kit/server/desk-service.mjs";
+import { DeskHttpApi } from "../kit/server/http-api.mjs";
+import { MemoryStore } from "../kit/server/stores.mjs";
+
+const CONFIG = JSON.parse(readFileSync("orgs/sandline-taxi/desk.config.json", "utf8"));
+const RECORDS = JSON.parse(readFileSync("orgs/sandline-taxi/demo-items.json", "utf8")).items;
+const PEPPER = "test-pepper";
+const HOME = "http://127.0.0.1:8080";
+const STAFF = "staff-secret-for-tests";
+
+/** A fresh desk with an in-memory store, a fixed clock, and a log of every response body. */
+function makeDesk() {
+  const now = () => new Date("2026-11-27T10:00:00Z");
+  const items = DeskService.prepareItems(RECORDS, PEPPER, now());
+  const service = new DeskService({ ...CONFIG, pepper: PEPPER }, items, new MemoryStore(() => now().getTime()), now);
+  const api = new DeskHttpApi(service, { staffToken: STAFF, claimOrigins: CONFIG.claimOrigins });
+  const bodies = [];
+  const call = async (path, { method = "POST", body = null, headers = {} } = {}) => {
+    const out = await api.handle({ method, path, headers, body: body === null ? "" : JSON.stringify(body) });
+    bodies.push(out.body);
+    return out;
+  };
+  // An MCP client: initialize once, then call tools with the session header.
+  const mcpSession = async () => {
+    const init = await call("/api/mcp", { body: { jsonrpc: "2.0", id: 1, method: "initialize", params: {} }, headers: { origin: HOME } });
+    const sid = init.headers["Mcp-Session-Id"];
+    let id = 1;
+    return async (name, args) => {
+      id += 1;
+      const out = await call("/api/mcp", { body: { jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } }, headers: { "mcp-session-id": sid } });
+      return JSON.parse(JSON.parse(out.body).result.content[0].text);
+    };
+  };
+  return { service, api, call, mcpSession, bodies };
+}
+
+const WALLET_SEARCH = { category: "black leather wallet", colour: "اسود", date_from: "2026-11-24", date_to: "2026-11-25" };
+const OWNER = { q1: "There's my gym card and a receipt", q2: "my initials MS are embossed", q3: "I think the inside is red" };
+const SCAMMER = { q1: "a bank card", q2: "no marks", q3: "black" };
+
+test("MCP: initialize returns a session id the browser is allowed to read", async () => {
+  const { call } = makeDesk();
+  const out = await call("/api/mcp", { body: { jsonrpc: "2.0", id: 1, method: "initialize", params: {} } });
+  assert.equal(out.status, 200);
+  assert.ok(out.headers["Mcp-Session-Id"]);
+  assert.match(out.headers["Access-Control-Expose-Headers"], /Mcp-Session-Id/);
+  assert.equal(out.headers["Access-Control-Allow-Origin"], "*");
+  assert.equal(JSON.parse(out.body).result.protocolVersion, "2025-06-18");
+});
+
+test("MCP: calls without a server-issued session are refused", async () => {
+  const { call } = makeDesk();
+  const out = await call("/api/mcp", { body: { jsonrpc: "2.0", id: 2, method: "tools/list" }, headers: { "mcp-session-id": "made-up" } });
+  assert.equal(out.status, 404);
+});
+
+test("MCP: preflight allows the headers the runtime sends", async () => {
+  const { call } = makeDesk();
+  const out = await call("/api/mcp", { method: "OPTIONS" });
+  assert.equal(out.status, 204);
+  assert.match(out.headers["Access-Control-Allow-Headers"], /MCP-Protocol-Version/);
+  assert.match(out.headers["Access-Control-Allow-Headers"], /Mcp-Session-Id/);
+});
+
+test("search finds the wallet from general fields (English and Arabic) and returns no details", async () => {
+  const { mcpSession } = makeDesk();
+  const tool = await mcpSession();
+  const result = await tool("search_items", WALLET_SEARCH);
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.candidates.map((c) => c.item_id), ["ST-1042"]);
+  const candidate = result.candidates[0];
+  assert.deepEqual(Object.keys(candidate).sort(), ["category", "found_on", "item_id", "questions", "status"]);
+  assert.equal(candidate.questions.length, 3);
+});
+
+test("search refuses missing dates and over-wide ranges", async () => {
+  const { mcpSession } = makeDesk();
+  const tool = await mcpSession();
+  assert.equal((await tool("search_items", { category: "wallet" })).ok, false);
+  assert.equal((await tool("search_items", { category: "wallet", date_from: "2026-01-01", date_to: "2026-11-27" })).ok, false);
+});
+
+test("the real owner gets a match with 2 of 3 details, even phrased loosely", async () => {
+  const { mcpSession } = makeDesk();
+  const tool = await mcpSession();
+  const result = await tool("verify_ownership", { item_id: "ST-1042", answers: { q1: OWNER.q1, q3: "أحمر" } });
+  assert.equal(result.result, "match");
+  assert.ok(result.verification_token.length > 20);
+});
+
+test("a wrong answer says only no_match, never which detail was wrong", async () => {
+  const { mcpSession } = makeDesk();
+  const tool = await mcpSession();
+  const result = await tool("verify_ownership", { item_id: "ST-1042", answers: { q1: OWNER.q1, q2: "none", q3: "black" } });
+  assert.deepEqual(Object.keys(result).sort(), ["attempts_left", "message", "result"]);
+  assert.equal(result.result, "no_match");
+  assert.equal(result.attempts_left, 2);
+});
+
+test("scammer: no match twice, then the item locks and staff get an alert", async () => {
+  const { mcpSession, call } = makeDesk();
+  const tool = await mcpSession();
+  assert.equal((await tool("verify_ownership", { item_id: "ST-1042", answers: SCAMMER })).result, "no_match");
+  assert.equal((await tool("verify_ownership", { item_id: "ST-1042", answers: SCAMMER })).result, "no_match");
+  assert.equal((await tool("verify_ownership", { item_id: "ST-1042", answers: SCAMMER })).result, "locked");
+  // Even the right answers do not work on a locked item, from any session.
+  const owner = await mcpSession();
+  assert.equal((await owner("verify_ownership", { item_id: "ST-1042", answers: OWNER })).result, "locked");
+  const alerts = JSON.parse((await call("/api/staff/alerts", { method: "GET", headers: { authorization: `Bearer ${STAFF}` } })).body).alerts;
+  assert.equal(alerts.length, 1);
+  assert.equal(alerts[0].item_id, "ST-1042");
+});
+
+test("new sessions cannot get around the per-item daily limit", async () => {
+  // Spread wrong guesses on the phone over 11 new sessions, 1 each. The lockout would
+  // stop them first (3 failures), so raise it here to reach the daily limit (10).
+  const desk = makeDesk();
+  desk.service.config.limits.lockAfterFailures = 100;
+  let last;
+  for (let i = 0; i < 11; i += 1) {
+    const tool = await desk.mcpSession();
+    last = await tool("verify_ownership", { item_id: "ST-1043", answers: { q1: "dog" } });
+  }
+  assert.equal(last.result, "no_attempts_left");
+});
+
+test("claim: a match gives one claim code, single use, redeemed once by staff", async () => {
+  const { mcpSession, call } = makeDesk();
+  const tool = await mcpSession();
+  const match = await tool("verify_ownership", { item_id: "ST-1042", answers: OWNER });
+  const claimBody = { item_id: "ST-1042", verification_token: match.verification_token, name: "Test Owner", phone: "+971 50 000 0000" };
+  const first = JSON.parse((await call("/api/claim", { body: claimBody, headers: { origin: HOME } })).body);
+  assert.equal(first.ok, true);
+  assert.match(first.claim_code, /^[2-9A-Z]{4}-[2-9A-Z]{4}$/);
+  // The token is single use.
+  const second = JSON.parse((await call("/api/claim", { body: claimBody, headers: { origin: HOME } })).body);
+  assert.equal(second.ok, false);
+  // The claimed item no longer shows up in searches.
+  assert.equal((await tool("search_items", WALLET_SEARCH)).candidates.length, 0);
+  // Staff redeem it once; the second time it is refused.
+  const staff = { authorization: `Bearer ${STAFF}` };
+  const redeemed = JSON.parse((await call("/api/staff/redeem", { body: { code: first.claim_code.toLowerCase() }, headers: staff })).body);
+  assert.equal(redeemed.ok, true);
+  assert.equal(redeemed.name, "Test Owner");
+  assert.equal(JSON.parse((await call("/api/staff/redeem", { body: { code: first.claim_code }, headers: staff })).body).ok, false);
+});
+
+test("claim: only the listed home sites may create claims", async () => {
+  const { call } = makeDesk();
+  const out = await call("/api/claim", { body: { item_id: "ST-1042", verification_token: "x", name: "A", phone: "0500000000" }, headers: { origin: "https://evil.example" } });
+  assert.equal(out.status, 403);
+  assert.equal(out.headers["Access-Control-Allow-Origin"], undefined);
+});
+
+test("staff routes need the staff token", async () => {
+  const { call } = makeDesk();
+  assert.equal((await call("/api/staff/alerts", { method: "GET" })).status, 401);
+  assert.equal((await call("/api/staff/alerts", { method: "GET", headers: { authorization: "Bearer wrong" } })).status, 401);
+});
+
+test("no response ever contains a hidden answer or the internal item notes", async () => {
+  const desk = makeDesk();
+  const tool = await desk.mcpSession();
+  await tool("search_items", WALLET_SEARCH);
+  await tool("search_items", { category: "phone", date_from: "2026-11-20", date_to: "2026-11-27" });
+  await tool("search_items", { category: "bag", date_from: "2026-11-20", date_to: "2026-11-27" });
+  await tool("verify_ownership", { item_id: "ST-1043", answers: { q1: "dog" } });
+  await desk.call("/api/mcp", { body: { jsonrpc: "2.0", id: 9, method: "tools/list" }, headers: {} });
+  const all = desk.bodies.join("\n").toLowerCase();
+  for (const record of RECORDS) {
+    assert.ok(!all.includes(record.area.toLowerCase()), `area of ${record.id} leaked`);
+    for (const q of record.questions) {
+      for (const answer of q.answers) {
+        // Skip words that also appear in questions or tool text by coincidence.
+        if (answer.length < 5) continue;
+        assert.ok(!all.includes(answer.toLowerCase()), `answer "${answer}" leaked`);
+      }
+    }
+  }
+});
+
+test("the prepared items keep only hashes, never readable answers", () => {
+  const items = DeskService.prepareItems(RECORDS, PEPPER);
+  const text = JSON.stringify(items);
+  assert.ok(!text.includes("gym card"));
+  assert.ok(!text.includes("falcon"));
+});

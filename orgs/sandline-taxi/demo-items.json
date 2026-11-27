@@ -1,0 +1,53 @@
+{
+  "_note": "FAKE DEMO DATA for a fictional desk. The answers are public on purpose, so judges and testers can try the real owner's path (see DEMO-ANSWERS in the README). Real desks never keep answers in a repository: staff log items on the staff page and the server stores only hashes. foundDaysAgo keeps the demo dates fresh.",
+  "items": [
+    {
+      "id": "ST-1042",
+      "category": "wallet",
+      "colour": "black",
+      "foundDaysAgo": 2,
+      "area": "Cab 214, mall rank to Al Barsha",
+      "questions": [
+        { "id": "q1", "text": { "en": "Name one card that is inside it (not a bank card).", "ar": "اذكر بطاقة واحدة موجودة بداخلها (ليست بطاقة بنكية)." }, "answers": ["gym card", "gym membership", "library card", "بطاقة الجيم", "بطاقة المكتبة"] },
+        { "id": "q2", "text": { "en": "Does it have any mark or engraving? Describe it.", "ar": "هل عليها أي علامة أو نقش؟ صفه." }, "answers": ["initials", "m s", "ms", "حروف", "الأحرف الأولى"] },
+        { "id": "q3", "text": { "en": "What colour is the lining inside?", "ar": "ما لون البطانة من الداخل؟" }, "answers": ["red", "maroon", "أحمر"] }
+      ]
+    },
+    {
+      "id": "ST-1043",
+      "category": "phone",
+      "colour": "black",
+      "foundDaysAgo": 1,
+      "area": "Cab 097, airport road",
+      "questions": [
+        { "id": "q1", "text": { "en": "What is the lock-screen wallpaper?", "ar": "ما هي خلفية شاشة القفل؟" }, "answers": ["cat", "kitten", "قطة", "قط"] },
+        { "id": "q2", "text": { "en": "Is there a sticker on the case? What is it?", "ar": "هل يوجد ملصق على الغطاء؟ ما هو؟" }, "answers": ["falcon", "bird", "صقر"] },
+        { "id": "q3", "text": { "en": "What colour is the case?", "ar": "ما لون الغطاء؟" }, "answers": ["green", "أخضر"] }
+      ]
+    },
+    {
+      "id": "ST-1044",
+      "category": "backpack",
+      "colour": "blue",
+      "foundDaysAgo": 4,
+      "area": "Cab 151, university district",
+      "questions": [
+        { "id": "q1", "text": { "en": "Name one thing that is inside it.", "ar": "اذكر شيئًا واحدًا موجودًا بداخلها." }, "answers": ["laptop charger", "charger", "water bottle", "شاحن", "قارورة ماء"] },
+        { "id": "q2", "text": { "en": "Is anything attached to the zip?", "ar": "هل يوجد شيء معلق بالسحاب؟" }, "answers": ["camel", "keychain", "key ring", "جمل", "ميدالية"] },
+        { "id": "q3", "text": { "en": "What colour is the zip pull?", "ar": "ما لون مقبض السحاب؟" }, "answers": ["orange", "برتقالي"] }
+      ]
+    },
+    {
+      "id": "ST-1039",
+      "category": "wallet",
+      "colour": "brown",
+      "foundDaysAgo": 9,
+      "area": "Cab 033, old town",
+      "questions": [
+        { "id": "q1", "text": { "en": "Name one card that is inside it (not a bank card).", "ar": "اذكر بطاقة واحدة موجودة بداخلها (ليست بطاقة بنكية)." }, "answers": ["coffee card", "loyalty card", "بطاقة القهوة"] },
+        { "id": "q2", "text": { "en": "Does it have any mark or engraving? Describe it.", "ar": "هل عليها أي علامة أو نقش؟ صفه." }, "answers": ["torn corner", "tear", "ripped", "ممزق"] },
+        { "id": "q3", "text": { "en": "What colour is the lining inside?", "ar": "ما لون البطانة من الداخل؟" }, "answers": ["blue", "أزرق"] }
+      ]
+    }
+  ]
+}
