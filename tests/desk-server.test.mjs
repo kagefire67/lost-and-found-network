@@ -67,6 +67,18 @@ test("MCP: preflight allows the headers the runtime sends", async () => {
   assert.match(out.headers["Access-Control-Allow-Headers"], /Mcp-Session-Id/);
 });
 
+test("least privilege: each narrow MCP address lists and runs only its own tool", async () => {
+  const { call } = makeDesk();
+  for (const [path, own, other] of [["/api/mcp-search", "search_items", "verify_ownership"], ["/api/mcp-verify", "verify_ownership", "search_items"]]) {
+    const init = await call(path, { body: { jsonrpc: "2.0", id: 1, method: "initialize", params: {} } });
+    const sid = init.headers["Mcp-Session-Id"];
+    const list = JSON.parse((await call(path, { body: { jsonrpc: "2.0", id: 2, method: "tools/list" }, headers: { "mcp-session-id": sid } })).body);
+    assert.deepEqual(list.result.tools.map((t) => t.name), [own]);
+    const refused = JSON.parse((await call(path, { body: { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: other, arguments: {} } }, headers: { "mcp-session-id": sid } })).body);
+    assert.equal(refused.error.code, -32602);
+  }
+});
+
 test("search finds the wallet from general fields (English and Arabic) and returns no details", async () => {
   const { mcpSession } = makeDesk();
   const tool = await mcpSession();

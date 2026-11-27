@@ -5,6 +5,10 @@
 //   POST /api/mcp           MCP (JSON-RPC 2.0, protocol 2025-06-18) for agents: search_items,
 //                           verify_ownership. Any site may call it (CORS *), because desk
 //                           agents run in visitors' browsers on other sites.
+//   POST /api/mcp-search    The same, offering ONLY search_items  (the desk's front agent).
+//   POST /api/mcp-verify    The same, offering ONLY verify_ownership (the ownership checker).
+//                           Least privilege enforced here, on the server: each agent can
+//                           list and call only the tool its job needs.
 //   POST /api/claim         Turn a verified match into a claim code. Called by a home site's
 //                           page code (never by an agent), only from origins the desk lists.
 //   POST /api/staff/redeem  Staff: redeem a claim code.       Needs the staff token.
@@ -76,7 +80,9 @@ export class DeskHttpApi {
   async handle(request) {
     const { method, path } = request;
     try {
-      if (path === "/api/mcp") return await this.mcp(request);
+      if (path === "/api/mcp") return await this.mcp(request, ["search_items", "verify_ownership"]);
+      if (path === "/api/mcp-search") return await this.mcp(request, ["search_items"]);
+      if (path === "/api/mcp-verify") return await this.mcp(request, ["verify_ownership"]);
       if (path === "/api/claim") return await this.claim(request);
       if (path === "/api/staff/redeem" && method === "POST") return await this.staff(request, (b) => this.service.redeemClaim(b.code));
       if (path === "/api/staff/alerts" && method === "GET") return await this.staff(request, async () => ({ ok: true, alerts: await this.service.alerts() }));
@@ -105,7 +111,7 @@ export class DeskHttpApi {
     };
   }
 
-  async mcp(request) {
+  async mcp(request, allowed) {
     const cors = DeskHttpApi.mcpCors();
     if (request.method === "OPTIONS") return { status: 204, headers: cors, body: "" };
     if (request.method !== "POST") return DeskHttpApi.json(405, { error: "Use POST" }, cors);
@@ -133,10 +139,11 @@ export class DeskHttpApi {
       return DeskHttpApi.json(404, DeskHttpApi.rpcError(id, -32001, "Unknown or expired session. Initialize again."), cors);
     }
     if (msg.method === "ping") return DeskHttpApi.json(200, DeskHttpApi.rpcResult(id, {}), cors);
-    if (msg.method === "tools/list") return DeskHttpApi.json(200, DeskHttpApi.rpcResult(id, { tools: TOOLS }), cors);
+    if (msg.method === "tools/list") return DeskHttpApi.json(200, DeskHttpApi.rpcResult(id, { tools: TOOLS.filter((t) => allowed.includes(t.name)) }), cors);
     if (msg.method === "tools/call") {
       const name = msg.params?.name;
       const args = msg.params?.arguments || {};
+      if (!allowed.includes(name)) return DeskHttpApi.json(200, DeskHttpApi.rpcError(id, -32602, `Unknown tool: ${name}`), cors);
       let result;
       if (name === "search_items") result = await this.service.searchItems(sessionId, args);
       else if (name === "verify_ownership") result = await this.service.verifyOwnership(sessionId, args);
