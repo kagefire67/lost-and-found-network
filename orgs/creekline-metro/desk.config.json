@@ -36,5 +36,6 @@
   "claim": {
     "verificationTtlMinutes": 30,
     "codeTtlHours": 72
-  }
+  },
+  "demoResetMinutes": 60
 }

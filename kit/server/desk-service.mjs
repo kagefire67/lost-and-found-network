@@ -48,6 +48,18 @@ export class DeskService {
   static SESSION_TTL = 2 * 60 * 60; // seconds
 
   /**
+   * For a SEED (demo) item, how long a lock, failures or a claim last, so the public demo
+   * resets itself for the next tester. Null for real, staff-logged items: those never reset.
+   *
+   * :param itemId: An item id.
+   * :return: Seconds, or null.
+   */
+  demoTtl(itemId) {
+    const minutes = Number(this.config.demoResetMinutes) || 0;
+    return minutes > 0 && this.seedItems.has(itemId) ? minutes * 60 : null;
+  }
+
+  /**
    * :param config: The desk's desk.config.json.
    * :param items: The desk's items, already prepared with prepareItems().
    * :param store: A store from stores.mjs.
@@ -331,9 +343,9 @@ export class DeskService {
       };
     }
 
-    const failures = await this.store.incr(`fail:${item.id}`);
+    const failures = await this.store.incr(`fail:${item.id}`, this.demoTtl(item.id));
     if (failures >= limits.lockAfterFailures) {
-      await this.store.set(`locked:${item.id}`, { at: this.now().toISOString(), failures });
+      await this.store.set(`locked:${item.id}`, { at: this.now().toISOString(), failures }, this.demoTtl(item.id));
       await this.store.push("alerts", {
         type: "item_locked",
         item_id: item.id,
@@ -397,7 +409,7 @@ export class DeskService {
     const ttl = this.config.claim.codeTtlHours * 60 * 60;
     const expires = new Date(this.now().getTime() + ttl * 1000).toISOString();
     await this.store.set(`claim:${Secrets.sha256(code)}`, { itemId, name, phone, created: this.now().toISOString(), expires }, ttl);
-    await this.store.set(`status:${itemId}`, "claim_pending");
+    await this.store.set(`status:${itemId}`, "claim_pending", this.demoTtl(itemId));
     return {
       ok: true,
       claim_code: code,
@@ -421,7 +433,7 @@ export class DeskService {
       return { ok: false, reason: "Unknown or expired code." };
     }
     await this.store.del(key);
-    await this.store.set(`status:${claim.itemId}`, "claimed");
+    await this.store.set(`status:${claim.itemId}`, "claimed", this.demoTtl(claim.itemId));
     return { ok: true, item_id: claim.itemId, name: claim.name, phone: claim.phone, check: "Check the photo ID matches this name before handing over the item." };
   }
 

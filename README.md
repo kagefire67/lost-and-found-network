@@ -112,7 +112,9 @@ date, so say you lost it two or three days ago.
 | Creekline Metro | CM-2207 | black wallet | a **student card** · a **football club logo** · **grey** lining |
 
 The scammer path: answer ST-1043's questions wrongly three times. The item locks, and
-the alert appears on the Sandline staff page.
+the alert appears on the Sandline staff page. Demo items reset themselves an hour after
+being claimed or locked (`demoResetMinutes`), so the next tester can try again. Items
+staff log never reset.
 
 Real desks never keep answers in a repository. Staff log items on the staff page (or
 import a CSV), and the server stores only hashes.

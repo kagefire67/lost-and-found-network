@@ -243,3 +243,20 @@ test("staff: the item list never contains answers, and unlock reopens a locked i
   const owner = await mcpSession();
   assert.equal((await owner("verify_ownership", { item_id: "ST-1042", answers: OWNER })).result, "match");
 });
+
+test("demo items reset themselves after demoResetMinutes; staff-logged items never do", async () => {
+  let t = new Date("2026-11-27T10:00:00Z").getTime();
+  const now = () => new Date(t);
+  const items = DeskService.prepareItems(RECORDS, PEPPER, now());
+  const service = new DeskService({ ...CONFIG, pepper: PEPPER, demoResetMinutes: 60 }, items, new MemoryStore(() => t), now);
+  const sid = await service.startSession();
+  for (let i = 0; i < 3; i += 1) await service.verifyOwnership(sid, { item_id: "ST-1042", answers: SCAMMER });
+  assert.equal(await service.itemStatus("ST-1042"), "locked");
+  const logged = await service.logItem({ category: "keys", questions: [{ text: "a", answers: ["x"] }, { text: "b", answers: ["y"] }] });
+  const sid2 = await service.startSession();
+  for (let i = 0; i < 3; i += 1) await service.verifyOwnership(sid2, { item_id: logged.item_id, answers: { q1: "no", q2: "no" } });
+  assert.equal(await service.itemStatus(logged.item_id), "locked");
+  t += 61 * 60 * 1000;
+  assert.equal(await service.itemStatus("ST-1042"), "held", "the demo item is back for the next tester");
+  assert.equal(await service.itemStatus(logged.item_id), "locked", "a real item stays locked until staff unlock it");
+});
