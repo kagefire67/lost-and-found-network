@@ -16,6 +16,10 @@
     "serve:sandline": "node kit/dev-server.mjs orgs/sandline-taxi --port 8081 --open-as localhost",
     "serve:creekline": "node kit/dev-server.mjs orgs/creekline-metro --host ::1 --port 8083",
     "check:link": "node vendor/agentify-website/scripts/check_partner.mjs http://localhost:8081/sandline_taxi_desk --origin http://127.0.0.1:8080 && node vendor/agentify-website/scripts/check_partner.mjs \"http://[::1]:8083/creekline_metro_desk\" --origin http://127.0.0.1:8080",
-    "e2e": "node tests/e2e/full-flow.mjs"
+    "e2e": "node tests/e2e/full-flow.mjs",
+    "package": "node kit/package.mjs deploy/sites.json",
+    "e2e:dist": "node tests/e2e/full-flow.mjs --dist",
+    "new-desk": "node kit/new-desk.mjs",
+    "check:hosted": "node kit/check-hosted.mjs deploy/sites.json"
   }
 }

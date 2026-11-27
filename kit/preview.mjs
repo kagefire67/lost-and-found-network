@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Run a packaged site (from kit/package.mjs) locally, the way Vercel would serve it:
-// files from public/, and each api/<route>.mjs as a function answering Web Requests.
+// files from public/, and each api/<route>.js as a function: export default (req, res).
 //
 //   node kit/preview.mjs dist/sandline-taxi --port 8081 [--host 127.0.0.1]
 //
@@ -8,7 +8,6 @@
 import http from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { Readable } from "node:stream";
 import { pathToFileURL } from "node:url";
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".txt": "text/plain; charset=utf-8" };
@@ -23,7 +22,7 @@ const routes = new Map();
 
 async function route(pathname) {
   if (!routes.has(pathname)) {
-    const file = path.join(siteDir, `${pathname}.mjs`);
+    const file = path.join(siteDir, `${pathname}.js`);
     if (!file.startsWith(path.join(siteDir, "api") + path.sep)) return null;
     try {
       routes.set(pathname, await import(pathToFileURL(file).href));
@@ -38,24 +37,13 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   if (url.pathname.startsWith("/api/")) {
     const mod = await route(url.pathname);
-    const fn = mod && mod[req.method];
-    if (!fn) {
-      res.writeHead(mod ? 405 : 404).end(mod ? "Method not allowed" : "Not found");
+    if (!mod || typeof mod.default !== "function") {
+      res.writeHead(404).end("Not found");
       return;
     }
-    const chunks = [];
-    for await (const chunk of req) chunks.push(chunk);
-    const headers = new Headers();
-    for (const [k, v] of Object.entries(req.headers)) headers.set(k, String(v));
-    if (!headers.has("x-forwarded-for")) headers.set("x-forwarded-for", req.socket.remoteAddress || "unknown");
-    const request = new Request(url, { method: req.method, headers, body: ["GET", "HEAD"].includes(req.method) ? undefined : Buffer.concat(chunks) });
-    const response = await fn(request);
-    const out = {};
-    response.headers.forEach((v, k) => { out[k] = v; });
-    res.writeHead(response.status, out);
-    if (response.body) Readable.fromWeb(response.body).pipe(res);
-    else res.end();
-    console.log(`${req.method} ${url.pathname} -> ${response.status}`);
+    if (!req.headers["x-forwarded-for"]) req.headers["x-forwarded-for"] = req.socket.remoteAddress || "unknown";
+    res.on("finish", () => console.log(`${req.method} ${url.pathname} -> ${res.statusCode}`));
+    await mod.default(req, res);
     return;
   }
   // Static files, with the vercel.json headers (CORS on everything outside /api/).
