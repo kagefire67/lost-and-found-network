@@ -24,6 +24,15 @@ h2 { font-size: 1.3rem; margin: 32px 0 8px; }
 #desk-list a { font-weight: 700; color: var(--brand); }
 #desk-list p { margin: 4px 0 0; color: var(--muted); }
 .desk-kind { font-size: .85rem; color: var(--muted); }
+.claim-codes { margin-top: 24px; }
+.claim-card { background: var(--card); border: 2px solid var(--brand); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
+.claim-card p { margin: 4px 0; }
+.claim-desk { color: var(--muted); font-size: .95rem; }
+.claim-code { font: 700 2rem/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .12em; color: var(--brand); }
+.claim-dialog form p { margin: 10px 0; }
+.claim-dialog label { display: block; font-weight: 600; margin-bottom: 4px; }
+.claim-dialog input { width: 100%; padding: 8px 10px; font: inherit; border: 1px solid #888; border-radius: 8px; }
+.claim-dialog button { padding: 8px 14px; border-radius: 8px; border: 0; background: var(--brand); color: #fff; font: inherit; cursor: pointer; }
 footer { border-top: 1px solid var(--line); padding: 16px 0 32px; color: var(--muted); font-size: .9rem; }
 
 /* Assistant layout. Append to the site's stylesheet and set the colors to the site's palette. */

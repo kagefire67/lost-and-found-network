@@ -1,7 +1,12 @@
 // Mounts the assistant inside the page. Loaded with:
 //   <script type="module" src="site.js"></script>
-// Based on the agentify-website skill's templates/site.js, trimmed for M1: this site has
-// no irreversible actions yet, so it keeps the runtime's own confirmation dialog.
+// Based on the agentify-website skill's templates/site.js.
+//
+// It also owns the claim dialog: before create_claim runs, the visitor sees which ONE
+// desk gets their details and types their name and phone here. Those go into the
+// ContactVault, never into the chat, so no AI model sees them.
+import { ContactVault } from "./contact-vault.js";
+import { Desks } from "./desks.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -28,6 +33,9 @@ export class AssistantMount {
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
       AssistantMount.engine = booted.engine;
+      // This page's own dialog for create_claim; the runtime's dialog for anything else.
+      AssistantMount.defaultReview = booted.engine.onActionConfirm;
+      booted.engine.onActionConfirm = AssistantMount.review;
       // Wrap the consent card so screen readers announce it and focus moves to it.
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
@@ -57,6 +65,101 @@ export class AssistantMount {
     if (first) {
       first.textContent = AssistantMount.GREETING;
     }
+  }
+
+  /**
+   * Ask the visitor to approve actions before they run. create_claim gets the claim
+   * dialog; anything else, such as a partner's action, gets the runtime's own dialog.
+   *
+   * :param items: The actions waiting, each with action, origin, effect and arguments.
+   * :return: True when the visitor approves.
+   * :raises Error: When a chat form bundles create_claim with other actions.
+   */
+  static async review(items) {
+    const pageOrigin = new URL(document.URL).origin;
+    const isClaim = (item) => item.origin === pageOrigin && item.action === "create_claim";
+    if (items.length > 1 && items.some(isClaim)) {
+      throw new Error("Nothing ran. A claim needs its own approval, so ask for it on its own.");
+    }
+    let approved;
+    if (items.length === 1 && isClaim(items[0])) {
+      const desk = Desks.byId(items[0].arguments.desk_id);
+      if (!desk) {
+        throw new Error("Unknown desk. Read website_get_desks and use one of its ids.");
+      }
+      approved = await new Promise((resolve) => AssistantMount.openClaimDialog(desk, items[0].arguments, resolve));
+    } else {
+      approved = await AssistantMount.defaultReview(items);
+    }
+    AssistantMount.keepFocusInChat();
+    return approved;
+  }
+
+  /**
+   * The claim dialog: who gets the details, which item, and the two private fields.
+   *
+   * :param desk: The desk from Desks.LIST.
+   * :param args: The action's arguments (desk_id, item_id, verification_token).
+   * :param resolve: Receives true when the visitor shares, false otherwise.
+   */
+  static openClaimDialog(desk, args, resolve) {
+    const dialog = document.createElement("dialog");
+    dialog.className = "assistant-review claim-dialog";
+    dialog.setAttribute("aria-labelledby", "claim-dialog-title");
+    const destination = new URL(desk.claimUrl).host;
+    // Built with DOM methods and textContent only: no HTML strings from the model.
+    const h = (tag, text, cls) => {
+      const el = document.createElement(tag);
+      if (text) el.textContent = text;
+      if (cls) el.className = cls;
+      return el;
+    };
+    const title = h("h2", `Share your contact with ${desk.name} only?`);
+    title.id = "claim-dialog-title";
+    title.tabIndex = -1;
+    title.autofocus = true;
+    const intro = h("p", `${desk.name} confirmed you answered its ownership questions. To get a one-time claim code, it needs your name and phone, so its staff can reach you and check your ID at the desk.`);
+    const list = document.createElement("dl");
+    for (const [label, value] of [["Sent only to", `${desk.name} (${destination})`], ["Item", args.item_id], ["Not sent to", "the AI assistant, other desks, or anyone else"]]) {
+      list.append(h("dt", label), h("dd", value));
+    }
+    const form = document.createElement("form");
+    form.method = "dialog";
+    const field = (id, label, type, autocomplete) => {
+      const wrap = h("p");
+      const lab = h("label", label);
+      lab.htmlFor = id;
+      const input = document.createElement("input");
+      Object.assign(input, { id, type, required: true, autocomplete, maxLength: 80 });
+      wrap.append(lab, input);
+      return { wrap, input };
+    };
+    const name = field("claim-name", "Your name (as on your photo ID)", "text", "name");
+    const phone = field("claim-phone", "Your phone number", "tel", "tel");
+    phone.input.pattern = "[+0-9 ()-]{7,20}";
+    const share = h("button", `Share with ${desk.name} and get my code`);
+    share.type = "submit";
+    share.value = "share";
+    const cancel = h("button", "Don't share", "assistant-decline");
+    cancel.type = "button";
+    cancel.addEventListener("click", () => dialog.close("cancel"));
+    form.append(name.wrap, phone.wrap, share, cancel);
+    form.addEventListener("submit", (event) => {
+      if (!form.checkValidity()) {
+        event.preventDefault();
+        form.reportValidity();
+        return;
+      }
+      ContactVault.hold({ name: name.input.value.trim(), phone: phone.input.value.trim(), deskId: desk.id, itemId: args.item_id });
+    });
+    dialog.append(title, intro, list, form);
+    dialog.addEventListener("close", () => {
+      const shared = dialog.returnValue === "share";
+      dialog.remove();
+      resolve(shared);
+    });
+    document.body.append(dialog);
+    dialog.showModal();
   }
 
   /**

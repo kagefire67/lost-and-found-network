@@ -2,8 +2,12 @@
 // agent-manifest.json loads this module through "actions.module". Only the names in
 // "actions.agentTools" become model tools, called website_<name>.
 //
-// M1 has one read-only action. Reads run without a dialog, because they change nothing.
+// get_desks is a read: it runs without a dialog, because it changes nothing.
+// create_claim is irreversible: the runtime waits for the visitor to approve it in the
+// dialog site.js opens, where they also type their contact details privately.
+import { ContactVault } from "./contact-vault.js";
 import { Desks } from "./desks.js";
+import { ClaimCodes } from "./claim-codes.js";
 
 /**
  * Describes the home site's operations as actions the agents can call.
@@ -16,6 +20,7 @@ class SiteActions {
    */
   static registerActions(actions) {
     actions.register(SiteActions.getDesksAction());
+    actions.register(SiteActions.createClaimAction());
   }
 
   /**
@@ -45,6 +50,70 @@ class SiteActions {
    */
   static getDesks() {
     return Desks.state();
+  }
+
+  /**
+   * Describe the irreversible action that turns a desk's "match" into a claim code.
+   *
+   * :return: The action definition.
+   */
+  static createClaimAction() {
+    return {
+      name: "create_claim",
+      description: "Get a one-time claim code from a desk, after that desk's ownership check said match. Call it only when the visitor asks to claim, with the desk_id from website_get_desks and the item_id and verification_token exactly as the desk returned them. Do not ask for the visitor's name or phone: the browser asks for them in its own dialog, sends them only to this desk, and you never see them. Returns the claim code, or ok false with the desk's reason.",
+      effect: "irreversible",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["desk_id", "item_id", "verification_token"],
+        properties: {
+          desk_id: {
+            type: "string",
+            enum: Desks.LIST.map((desk) => desk.id),
+            description: "The desk's id from website_get_desks.",
+          },
+          item_id: {
+            type: "string",
+            minLength: 1,
+            maxLength: 40,
+            description: "The item_id the desk matched.",
+          },
+          verification_token: {
+            type: "string",
+            minLength: 10,
+            maxLength: 100,
+            description: "The verification_token from the desk's match result, copied exactly.",
+          },
+        },
+      },
+      execute: SiteActions.createClaim,
+    };
+  }
+
+  /**
+   * Send the claim to the one desk, with the contact the visitor typed in the dialog.
+   *
+   * :param args: The validated, visitor-approved arguments.
+   * :return: The desk's answer without any personal details: {ok, claim_code, ...} or {ok: false, reason}.
+   */
+  static async createClaim(args) {
+    const desk = Desks.byId(args.desk_id);
+    const contact = ContactVault.take(args.desk_id, args.item_id);
+    if (!desk || !contact) {
+      return { ok: false, reason: "No contact details were approved for this claim. Ask the visitor to try again." };
+    }
+    // The only place personal data leaves this page: one POST to the matched desk.
+    const response = await fetch(desk.claimUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ item_id: args.item_id, verification_token: args.verification_token, name: contact.name, phone: contact.phone }),
+    });
+    const result = await response.json();
+    if (result.ok) {
+      ClaimCodes.show({ ...result, deskName: desk.name });
+      return { ok: true, claim_code: result.claim_code, desk: desk.name, item_id: result.item_id, expires_at: result.expires_at, bring: result.bring };
+    }
+    return { ok: false, reason: result.reason || "The desk refused the claim." };
   }
 }
 

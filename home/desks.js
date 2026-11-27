@@ -10,6 +10,9 @@
 // agent-manifest.json, then the network name. It must match, exactly, the partner URL in
 // lost_and_found.hocon (tools and link_labels) and its origin in agent-manifest.json
 // (allowed_peers). tests/m1.test.mjs checks that they agree.
+//
+// claimUrl is where the page itself (never an agent) sends a claim, with the visitor's
+// contact details, after the visitor approves it in a dialog.
 
 export class Desks {
   /**
@@ -17,14 +20,32 @@ export class Desks {
    */
   static LIST = [
     {
-      id: "sandline_taxi",
+      id: "sandline-taxi",
       name: "Sandline Taxi",
       kind: "Taxi operator",
       covers: "Items left in Sandline Taxi cabs anywhere in the city.",
       pageUrl: "http://localhost:8081/",
       networkUrl: "http://localhost:8081/sandline_taxi_desk",
+      claimUrl: "http://localhost:8081/api/claim",
+    },
+    {
+      id: "creekline-metro",
+      name: "Creekline Metro",
+      kind: "Metro operator",
+      covers: "Items left on Creekline Metro trains and in its stations.",
+      pageUrl: "http://[::1]:8083/",
+      networkUrl: "http://[::1]:8083/creekline_metro_desk",
+      claimUrl: "http://[::1]:8083/api/claim",
     },
   ];
+
+  /**
+   * :param id: A desk id, such as "sandline-taxi".
+   * :return: The desk, or null.
+   */
+  static byId(id) {
+    return Desks.LIST.find((desk) => desk.id === id) || null;
+  }
 
   /**
    * Today's date, worked out from the clock on every call (the page may stay open past
@@ -54,7 +75,8 @@ export class Desks {
   static state(now = new Date()) {
     return {
       today: Desks.today(now),
-      desks: Desks.LIST.map((desk) => ({ ...desk })),
+      // Agents get what they need to talk about a desk; claimUrl stays page-only.
+      desks: Desks.LIST.map(({ id, name, kind, covers, pageUrl }) => ({ id, name, kind, covers, pageUrl })),
     };
   }
 }

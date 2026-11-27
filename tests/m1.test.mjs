@@ -12,6 +12,7 @@ const BUILD = "vendor/agentify-website/scripts/build_network.mjs";
 const SITES = [
   ["home/lost_and_found.hocon", "home/agent-manifest.json"],
   ["orgs/sandline-taxi/public/sandline_taxi_desk.hocon", "orgs/sandline-taxi/public/agent-manifest.json"],
+  ["orgs/creekline-metro/public/creekline_metro_desk.hocon", "orgs/creekline-metro/public/agent-manifest.json"],
 ];
 
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
@@ -40,11 +41,15 @@ test("every desk URL matches the hocon tools, link_labels and allowed_peers", ()
   }
 });
 
-test("the Sandline desk publishes the exact network name the home site asks for", () => {
-  const manifest = readJson("orgs/sandline-taxi/public/agent-manifest.json");
-  const names = manifest.networks.map((n) => n.name);
-  const wanted = new URL(Desks.LIST.find((d) => d.id === "sandline_taxi").networkUrl).pathname.slice(1);
-  assert.deepEqual(names, [wanted]);
+test("each desk publishes the exact network name the home site asks for, and lists the home site for claims", () => {
+  for (const desk of Desks.LIST) {
+    const manifest = readJson(`orgs/${desk.id}/public/agent-manifest.json`);
+    const config = readJson(`orgs/${desk.id}/desk.config.json`);
+    assert.deepEqual(manifest.networks.map((n) => n.name), [new URL(desk.networkUrl).pathname.slice(1)]);
+    assert.equal(config.id, desk.id);
+    assert.equal(new URL(desk.claimUrl).origin, new URL(desk.networkUrl).origin);
+    assert.ok(config.claimOrigins.includes("http://127.0.0.1:8080"));
+  }
 });
 
 test("today's date comes in both forms the agents need", () => {
@@ -52,24 +57,34 @@ test("today's date comes in both forms the agents need", () => {
   assert.deepEqual(Desks.today(new Date(2026, 10, 24)), { date: "2026-11-24", label: "Tue, Nov 24, 2026" });
 });
 
-test("website_get_desks is a read action that returns copies of the desk list", async () => {
+test("website_get_desks is a read action that returns copies, without the page-only claim address", async () => {
   const registered = [];
   registerActions({ register: (definition) => registered.push(definition) });
-  assert.equal(registered.length, 1);
+  assert.deepEqual(registered.map((a) => `${a.name}:${a.effect}`), ["get_desks:read", "create_claim:irreversible"]);
   const action = registered[0];
   assert.equal(action.name, "get_desks");
   assert.equal(action.effect, "read");
   const result = await action.execute({});
   assert.match(result.today.date, /^\d{4}-\d{2}-\d{2}$/);
   assert.equal(result.desks.length, Desks.LIST.length);
+  assert.equal(result.desks[0].claimUrl, undefined);
   result.desks[0].name = "changed";
   assert.notEqual(Desks.LIST[0].name, "changed", "the action must return copies, not live data");
+});
+
+test("create_claim never takes personal details as arguments", () => {
+  const registered = [];
+  registerActions({ register: (definition) => registered.push(definition) });
+  const claim = registered.find((a) => a.name === "create_claim");
+  assert.deepEqual(Object.keys(claim.inputSchema.properties).sort(), ["desk_id", "item_id", "verification_token"]);
+  assert.equal(claim.inputSchema.additionalProperties, false);
 });
 
 test("agents are told never to send hidden details or personal data to a desk", () => {
   const home = readJson("home/lost_and_found.network.json");
   const coordinator = home.tools.find((agent) => agent.name === "search_coordinator").instructions;
-  assert.match(home.commondefs.replacement_strings.privacy_rules, /Never put them in a request to a desk/);
+  assert.match(home.commondefs.replacement_strings.privacy_rules, /Never put them in a search/);
+  assert.match(home.commondefs.replacement_strings.privacy_rules, /Never ask for or send a name, phone/);
   assert.match(coordinator, /\{privacy_rules\}/);
   assert.match(coordinator, /\{partner_rules\}/);
 });

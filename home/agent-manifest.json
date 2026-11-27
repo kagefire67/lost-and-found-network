@@ -5,14 +5,14 @@
       "name": "lost_and_found",
       "front_man": "search_coordinator",
       "hocon": "./lost_and_found.network.json",
-      "description": "Report a lost item once, in plain words, and this assistant searches the lost and found desks of the organisations that take part.",
+      "description": "Report a lost item once, in plain words, and this assistant searches the lost and found desks of the organisations that take part, then helps you prove it's yours and claim it.",
       "tags": [
         "agentified-website",
         "lost-and-found"
       ],
       "sample_queries": [
         "I lost a black leather wallet on Tuesday evening in a taxi home from the mall.",
-        "Which lost and found desks can you search?",
+        "فقدت محفظة سوداء يوم الثلاثاء في المترو",
         "How do I prove an item is mine?",
         "Can you track my phone's location?"
       ]
@@ -24,7 +24,8 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "http://localhost:8081"
+    "http://localhost:8081",
+    "http://[::1]:8083"
   ],
   "peer_policy": {
     "mode": "closed",
@@ -72,7 +73,8 @@
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
-      "get_desks"
+      "get_desks",
+      "create_claim"
     ]
   }
 }
