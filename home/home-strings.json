@@ -13,7 +13,10 @@
     "codes": "Your claim codes",
     "desks": "Desks you can search",
     "today": "Today is",
-    "footer": "Open source (MIT). Built on the Worldwide Agentic Web MVP spec: the agents run in your browser."
+    "footer": "Open source (MIT). Built on the Worldwide Agentic Web MVP spec: the agents run in your browser.",
+    "status_ready": "Assistant connected.",
+    "status_needs_model": "The assistant needs an AI model. Connect one in AI model settings below.",
+    "status_failed": "The assistant could not load. You can still contact each desk from its page."
   },
   "ar": {
     "demo": "مشروع تجريبي. كل الجهات في هذا الموقع خيالية، وكذلك كل الأغراض.",
@@ -29,6 +32,9 @@
     "codes": "رموز المطالبة الخاصة بك",
     "desks": "المكاتب التي يمكنك البحث فيها",
     "today": "اليوم هو",
-    "footer": "مفتوح المصدر (MIT). مبني على مواصفة الويب الوكيلي العالمي: الوكلاء يعملون في متصفحك."
+    "footer": "مفتوح المصدر (MIT). مبني على مواصفة الويب الوكيلي العالمي: الوكلاء يعملون في متصفحك.",
+    "status_ready": "المساعد متصل.",
+    "status_needs_model": "يحتاج المساعد إلى نموذج ذكاء اصطناعي. اربطه من إعدادات نموذج الذكاء الاصطناعي أدناه.",
+    "status_failed": "تعذّر تحميل المساعد. لا يزال بإمكانك التواصل مع كل مكتب من صفحته."
   }
 }

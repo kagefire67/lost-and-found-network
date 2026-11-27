@@ -43,7 +43,6 @@ export class AssistantMount {
    * :return: The runtime engine, or null when boot failed.
    */
   static async start() {
-    const status = document.querySelector("#assistant-status");
     // The runtime loads the manifest and network from this folder.
     const siteBase = new URL("./", import.meta.url).href;
     try {
@@ -59,23 +58,44 @@ export class AssistantMount {
       // Wrap the consent card so screen readers announce it and focus moves to it.
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
-      // Same test as the runtime's "API key required" badge (runtime/ui.js).
-      const needsKey = !booted.engine.mockLLM
+      // Same test as the runtime's "API key required" badge (runtime/ui.js). When the
+      // site pays for the model (publisher_funded), no key is needed.
+      const needsKey = !booted.engine.mockLLM && !booted.engine.publisherFundedLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
-      status.textContent = needsKey
-        ? "The assistant needs an AI model. Connect one in AI model settings below."
-        : "Assistant connected.";
+      AssistantMount.setStatus(needsKey ? "status_needs_model" : "status_ready");
       if (!needsKey) {
         AssistantMount.greet();
       }
       return booted.engine;
     } catch (error) {
       // The page must keep working without the assistant.
-      status.textContent = "The assistant could not load. You can still contact each desk from its page.";
+      AssistantMount.setStatus("status_failed");
       console.error("Assistant startup failed", error);
       return null;
     }
   }
+
+  /**
+   * Show a status message, in the page's language. The data-i18n key lets the page's
+   * language switch translate it again later.
+   *
+   * :param key: A key in the page's strings file, such as "status_ready".
+   */
+  static setStatus(key) {
+    const status = document.querySelector("#assistant-status");
+    status.dataset.i18n = key;
+    status.textContent = AssistantMount.STATUS[key];
+    document.dispatchEvent(new CustomEvent("page-strings-changed"));
+  }
+
+  /**
+   * English status texts; the page's strings file has them in other languages too.
+   */
+  static STATUS = {
+    status_ready: "Assistant connected.",
+    status_needs_model: "The assistant needs an AI model. Connect one in AI model settings below.",
+    status_failed: "The assistant could not load. You can still use this page.",
+  };
 
   /**
    * Replace the runtime's general first chat message with GREETING.

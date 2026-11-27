@@ -132,6 +132,9 @@ try {
       await page.waitForSelector("#ns-send", { timeout: 20000 });
       const keyless = await page.evaluate(() => !window.__nsweb?.engine?.byokKey);
       check(`${name}: the chat works with no key in the browser`, keyless);
+      const status = await page.locator("#assistant-status").innerText();
+      const greeting = await page.locator("#ns-msgs .ns-msg.bot").first().innerText();
+      check(`${name}: judge mode says the assistant is connected, and greets`, /Assistant connected/.test(status) && /Tell me what you lost/.test(greeting), status);
       return { context, page };
     }
     await page.evaluate(({ k, r }) => {

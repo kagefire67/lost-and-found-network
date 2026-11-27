@@ -48,6 +48,9 @@ function pageStrings(config) {
     note: "Your messages go to the AI provider in the settings below. Never type your name, phone number or the item's private details here.",
     footer: "Deployed from the Lost and Found Desk Kit. Open source (MIT).",
     staff_link: "Staff",
+    status_ready: "Assistant connected.",
+    status_needs_model: "The assistant needs an AI model. Connect one in AI model settings below.",
+    status_failed: "The assistant could not load. You can still use this page.",
   };
   const ar = {
     demo: `مشروع تجريبي. ${config.name.ar} جهة خيالية.`,
@@ -61,6 +64,9 @@ function pageStrings(config) {
     note: "تذهب رسائلك إلى مزوّد الذكاء الاصطناعي في الإعدادات أدناه. لا تكتب هنا اسمك أو رقم هاتفك أو التفاصيل الخاصة بالغرض.",
     footer: "تم إنشاؤه باستخدام حزمة مكتب المفقودات. مفتوح المصدر (MIT).",
     staff_link: "الموظفون",
+    status_ready: "المساعد متصل.",
+    status_needs_model: "يحتاج المساعد إلى نموذج ذكاء اصطناعي. اربطه من إعدادات نموذج الذكاء الاصطناعي أدناه.",
+    status_failed: "تعذّر تحميل المساعد. لا يزال بإمكانك استخدام هذه الصفحة.",
   };
   return { en, ar };
 }

@@ -26,6 +26,8 @@ const strings = await loadStrings();
 let lang = "en";
 try { lang = localStorage.getItem(STORAGE_KEY) || "en"; } catch { /* storage blocked */ }
 apply(strings, lang);
+// site.js sets the assistant's status line after boot; translate it then too.
+document.addEventListener("page-strings-changed", () => apply(strings, lang));
 document.querySelector("#lang-toggle")?.addEventListener("click", () => {
   lang = lang === "ar" ? "en" : "ar";
   try { localStorage.setItem(STORAGE_KEY, lang); } catch { /* storage blocked */ }
