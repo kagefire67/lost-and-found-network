@@ -37,6 +37,15 @@ export class Desks {
       networkUrl: "http://[::1]:8083/creekline_metro_desk",
       claimUrl: "http://[::1]:8083/api/claim",
     },
+    {
+      id: "oasis-mall",
+      name: "Oasis Mall",
+      kind: "Shopping mall",
+      covers: "Items found anywhere in Oasis Mall.",
+      pageUrl: "http://localhost:8085/",
+      networkUrl: "http://localhost:8085/oasis_mall_desk",
+      claimUrl: "http://localhost:8085/api/claim",
+    },
   ];
 
   /**

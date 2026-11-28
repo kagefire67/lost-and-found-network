@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "oasis_mall_desk",
+      "front_man": "oasis_mall_desk_agent",
+      "aliases": [
+        "oasis_mall_desk",
+        "oasis_mall_desk_agent"
+      ],
+      "url": "oasis_mall_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

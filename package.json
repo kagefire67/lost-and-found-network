@@ -9,13 +9,15 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "node vendor/agentify-website/scripts/build_network.mjs home/lost_and_found.hocon --manifest home/agent-manifest.json && node vendor/agentify-website/scripts/build_network.mjs orgs/sandline-taxi/public/sandline_taxi_desk.hocon --manifest orgs/sandline-taxi/public/agent-manifest.json && node vendor/agentify-website/scripts/build_network.mjs orgs/creekline-metro/public/creekline_metro_desk.hocon --manifest orgs/creekline-metro/public/agent-manifest.json",
-    "check": "node vendor/agentify-website/scripts/build_network.mjs home/lost_and_found.hocon --manifest home/agent-manifest.json --check && node vendor/agentify-website/scripts/build_network.mjs orgs/sandline-taxi/public/sandline_taxi_desk.hocon --manifest orgs/sandline-taxi/public/agent-manifest.json --check && node vendor/agentify-website/scripts/build_network.mjs orgs/creekline-metro/public/creekline_metro_desk.hocon --manifest orgs/creekline-metro/public/agent-manifest.json --check",
+    "build": "node vendor/agentify-website/scripts/build_network.mjs home/lost_and_found.hocon --manifest home/agent-manifest.json && node kit/build-desk.mjs orgs/sandline-taxi && node kit/build-desk.mjs orgs/creekline-metro && node kit/build-desk.mjs orgs/oasis-mall",
+    "check": "node vendor/agentify-website/scripts/build_network.mjs home/lost_and_found.hocon --manifest home/agent-manifest.json --check && node vendor/agentify-website/scripts/build_network.mjs orgs/sandline-taxi/public/sandline_taxi_desk.hocon --manifest orgs/sandline-taxi/public/agent-manifest.json --check && node vendor/agentify-website/scripts/build_network.mjs orgs/creekline-metro/public/creekline_metro_desk.hocon --manifest orgs/creekline-metro/public/agent-manifest.json --check && node vendor/agentify-website/scripts/build_network.mjs orgs/oasis-mall/public/oasis_mall_desk.hocon --manifest orgs/oasis-mall/public/agent-manifest.json --check",
     "test": "node --test \"tests/*.test.mjs\"",
     "serve:home": "node vendor/agentify-website/scripts/serve_site.mjs home --port 8080 --open-as 127.0.0.1",
     "serve:sandline": "node kit/dev-server.mjs orgs/sandline-taxi --port 8081 --open-as localhost",
     "serve:creekline": "node kit/dev-server.mjs orgs/creekline-metro --host ::1 --port 8083",
-    "check:link": "node vendor/agentify-website/scripts/check_partner.mjs http://localhost:8081/sandline_taxi_desk --origin http://127.0.0.1:8080 && node vendor/agentify-website/scripts/check_partner.mjs \"http://[::1]:8083/creekline_metro_desk\" --origin http://127.0.0.1:8080",
+    "serve:oasis": "node kit/dev-server.mjs orgs/oasis-mall --port 8085 --open-as localhost",
+    "serve:vendor": "node demo-vendor/server.mjs --port 8090",
+    "check:link": "node vendor/agentify-website/scripts/check_partner.mjs http://localhost:8081/sandline_taxi_desk --origin http://127.0.0.1:8080 && node vendor/agentify-website/scripts/check_partner.mjs \"http://[::1]:8083/creekline_metro_desk\" --origin http://127.0.0.1:8080 && node vendor/agentify-website/scripts/check_partner.mjs http://localhost:8085/oasis_mall_desk --origin http://127.0.0.1:8080",
     "e2e": "node tests/e2e/full-flow.mjs",
     "package": "node kit/package.mjs deploy/sites.json",
     "e2e:dist": "node tests/e2e/full-flow.mjs --dist",

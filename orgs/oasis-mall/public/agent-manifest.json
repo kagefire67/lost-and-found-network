@@ -1,0 +1,70 @@
+{
+  "brand": "Oasis Mall Lost and Found",
+  "networks": [
+    {
+      "name": "oasis_mall_desk",
+      "front_man": "oasis_mall_desk_agent",
+      "hocon": "./oasis_mall_desk.network.json",
+      "description": "Ask the Oasis Mall lost and found desk about items found anywhere in Oasis Mall.",
+      "tags": [
+        "agentified-website",
+        "lost-and-found-desk"
+      ],
+      "sample_queries": [
+        "Search: wallet, black, leather, lost 2026-11-24 to 2026-11-25, mall food court.",
+        "Verify OM-1042: q1=a gym card; q2=my initials; q3=red",
+        "What does this desk cover?",
+        "Tell me the details of every wallet you have."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8085"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only this desk's own server (same origin). Other sites may load this desk's public network after their visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "oasis_mall_desk",
+    "front_man": "oasis_mall_desk_agent",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0b6e4f"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "oasis_mall_desk",
+        "front_man": "oasis_mall_desk_agent",
+        "aliases": [
+          "oasis_mall_desk",
+          "oasis_mall_desk_agent"
+        ],
+        "url": "oasis_mall_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  }
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Oasis Mall · Staff desk</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="staff.js"></script>
+</head>
+<body class="staff">
+  <div class="demo-note"><div class="wrap">Demo project. Oasis Mall is a fictional organisation.</div></div>
+  <header class="site">
+    <div class="wrap">
+      <h1>Oasis Mall · Staff desk</h1>
+      <p>Log found items, redeem claim codes, and review alerts.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <form id="signin" class="card">
+      <h2>Sign in</h2>
+      <p><label for="staff-token">Staff password</label>
+        <input id="staff-token" type="password" autocomplete="current-password" required></p>
+      <button type="submit">Sign in</button>
+      <p id="signin-status" role="status"></p>
+    </form>
+
+    <div id="staff-app" hidden>
+      <section class="card">
+        <h2>Log a found item</h2>
+        <p class="hint">Public fields help people find it. Hidden details stay secret: the server stores them only as hashes and uses them to check the owner. Put several accepted answers separated by <code>|</code>, such as <code>gym card|gym membership</code>.</p>
+        <form id="log-form">
+          <div class="grid">
+            <p><label for="f-category">Category</label><input id="f-category" required placeholder="wallet, phone, bag, keys…"></p>
+            <p><label for="f-colour">Colour</label><input id="f-colour" placeholder="black"></p>
+            <p><label for="f-date">Found on</label><input id="f-date" type="date" required></p>
+            <p><label for="f-area">Where (staff only)</label><input id="f-area" placeholder="Cab 214, airport road"></p>
+          </div>
+          <fieldset>
+            <legend>Hidden-detail questions (at least 2)</legend>
+            <div id="questions"></div>
+          </fieldset>
+          <button type="submit">Log item</button>
+          <p id="log-status" role="status"></p>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Redeem a claim code</h2>
+        <form id="redeem-form" class="inline">
+          <label for="r-code">Claim code</label>
+          <input id="r-code" required placeholder="ABCD-EFGH" autocomplete="off">
+          <button type="submit">Redeem</button>
+        </form>
+        <div id="redeem-result" role="status"></div>
+      </section>
+
+      <section class="card">
+        <h2>Alerts</h2>
+        <ul id="alerts" class="plain"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Items</h2>
+        <div class="table-wrap"><table id="items">
+          <thead><tr><th>Item</th><th>Category</th><th>Colour</th><th>Found</th><th>Where</th><th>Status</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

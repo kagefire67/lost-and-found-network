@@ -1,0 +1,69 @@
+{
+  "id": "oasis-mall",
+  "name": {
+    "en": "Oasis Mall",
+    "ar": "مول الواحة"
+  },
+  "kind": {
+    "en": "Shopping mall",
+    "ar": "مركز تسوق"
+  },
+  "covers": {
+    "en": "Items found anywhere in Oasis Mall.",
+    "ar": "الأغراض الموجودة في أي مكان داخل مول الواحة."
+  },
+  "network": "oasis_mall_desk",
+  "agent": "oasis_mall_desk_agent",
+  "publicUrl": "http://localhost:8085",
+  "claimOrigins": [
+    "http://127.0.0.1:8080"
+  ],
+  "itemPrefix": "OM",
+  "theme": {
+    "primary": "#0b6e4f",
+    "bg": "#f6f7f9"
+  },
+  "sampleArea": "mall food court",
+  "adapter": "mock-vendor",
+  "mockVendor": {
+    "url": "http://127.0.0.1:8090",
+    "devApiKey": "demo-vendor-dev-key",
+    "refreshSeconds": 60,
+    "questionMap": {
+      "contents": {
+        "en": "Name one thing that is inside it.",
+        "ar": "اذكر شيئًا واحدًا موجودًا بداخله."
+      },
+      "marks": {
+        "en": "Is there any damage or mark? Describe it.",
+        "ar": "هل يوجد أي تلف أو علامة؟ صفه."
+      },
+      "interior_colour": {
+        "en": "What colour is the inside?",
+        "ar": "ما لون الجزء الداخلي؟"
+      },
+      "case": {
+        "en": "What does the case look like?",
+        "ar": "كيف يبدو الغلاف؟"
+      },
+      "keychain": {
+        "en": "Is anything hanging from it? What?",
+        "ar": "هل يوجد شيء معلّق به؟ ما هو؟"
+      }
+    }
+  },
+  "limits": {
+    "attemptsPerSession": 3,
+    "attemptsPerItemPerDay": 10,
+    "lockAfterFailures": 3,
+    "searchesPerSession": 20
+  },
+  "matching": {
+    "minCorrect": 2
+  },
+  "claim": {
+    "verificationTtlMinutes": 30,
+    "codeTtlHours": 72
+  },
+  "demoResetMinutes": 60
+}

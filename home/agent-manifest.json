@@ -25,7 +25,8 @@
   },
   "allowed_peers": [
     "http://localhost:8081",
-    "http://[::1]:8083"
+    "http://[::1]:8083",
+    "http://localhost:8085"
   ],
   "peer_policy": {
     "mode": "closed",

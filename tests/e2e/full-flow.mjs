@@ -39,7 +39,7 @@ const OWNER_NAME = "Test Owner Person";
 const OWNER_PHONE = "+971 50 123 4567";
 // Accepted answers that the visitor never types in this test. If any of them appears in a
 // response the browser receives, a secret leaked.
-const NEVER_SEEN = ["library card", "maroon", "falcon", "kitten", "student card", "football club", "camel", "Cab 214", "Mall station platform"];
+const NEVER_SEEN = ["cinema ticket", "broken zip", "Food court, table 14", "Cleaning team", "library card", "maroon", "falcon", "kitten", "student card", "football club", "camel", "Cab 214", "Mall station platform"];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = { checks: [] };
@@ -66,6 +66,9 @@ const env = {
   LLM_UPSTREAM_URL: "http://127.0.0.1:8791/v1",
   LLM_API_KEY: KEY,
   LLM_MODEL: "gpt-4.1-mini",
+  // Oasis Mall reads DemoVendor (fictional) over its API, server to server.
+  DEMO_VENDOR_URL: "http://127.0.0.1:8090",
+  DEMO_VENDOR_API_KEY: "e2e-vendor-key",
 };
 if (DIST) {
   const packaged = spawnSync("node", ["kit/package.mjs", "deploy/sites.local.json"], { encoding: "utf8" });
@@ -81,10 +84,14 @@ const start = (name, args) => {
 };
 const creeklineAt = ipv6 ? ["--host", "::1", "--port", "8083"] : ["--host", "127.0.0.1", "--port", "8084"];
 const procs = DIST ? [
+  start("vendor", ["kit/preview.mjs", "dist/demo-vendor", "--port", "8090"]),
+  start("oasis", ["kit/preview.mjs", "dist/oasis-mall", "--port", "8085"]),
   start("home", ["kit/preview.mjs", "dist/home", "--port", "8080"]),
   start("sandline", ["kit/preview.mjs", "dist/sandline-taxi", "--port", "8081"]),
   start("creekline", ["kit/preview.mjs", "dist/creekline-metro", ...creeklineAt]),
 ] : [
+  start("vendor", ["demo-vendor/server.mjs", "--port", "8090"]),
+  start("oasis", ["kit/dev-server.mjs", "orgs/oasis-mall", "--port", "8085"]),
   start("home", ["vendor/agentify-website/scripts/serve_site.mjs", "home", "--port", "8080", "--open-as", "127.0.0.1"]),
   start("sandline", ["kit/dev-server.mjs", "orgs/sandline-taxi", "--port", "8081", "--open-as", "localhost"]),
   start("creekline", ["kit/dev-server.mjs", "orgs/creekline-metro", ...creeklineAt]),
@@ -101,7 +108,7 @@ try {
   const watch = (page) => {
     page.on("response", async (response) => {
       const url = response.url();
-      if (!/localhost:8081|\[::1\]:8083/.test(url)) return;
+      if (!/localhost:8081|localhost:8085|\[::1\]:8083/.test(url)) return;
       try { deskResponses.push({ url, body: await response.text() }); } catch { /* opaque */ }
     });
     page.on("request", (request) => {
@@ -176,9 +183,10 @@ try {
   // ------------------------------------------------------------ the real owner
   {
     const { context, page } = await openHome("owner");
-    const search = await say(page, "I lost a black leather wallet on Tuesday evening in a taxi home from the mall.", { expectCards: 2 });
+    const search = await say(page, "I lost a black leather wallet on Tuesday evening in a taxi home from the mall.", { expectCards: 3 });
     check("search: Sandline Taxi returns the wallet ST-1042", search.includes("ST-1042"));
-    check("search: Creekline Metro returns its own black wallet CM-2207", search.includes("CM-2207"));
+    check("search: Creekline Metro (CSV adapter) returns its black wallet CM-2207", search.includes("CM-2207"));
+    check("search: Oasis Mall (DemoVendor adapter) returns its black wallet OM-50112", search.includes("OM-50112"));
     check("search: questions are shown, no details", /lining/i.test(search) && !/gym|initials|red\b/i.test(search));
     await page.screenshot({ path: path.join(OUT, "1-search-results.png"), fullPage: false });
 
@@ -242,7 +250,7 @@ try {
   check("privacy: the AI model never received the owner's name", !modelBodies.includes(OWNER_NAME));
   check("privacy: the AI model never received the owner's phone", !modelBodies.includes(OWNER_PHONE));
   check("privacy: name and phone left the page exactly once, to Sandline's claim address", claimPosts.length === 1 && claimPosts[0].url === "http://localhost:8081/api/claim" && claimPosts[0].body.includes(OWNER_NAME));
-  check("privacy: Creekline Metro never got the claim", !claimPosts.some((p) => p.url.includes("8083")));
+  check("privacy: the other desks never got the claim", !claimPosts.some((p) => p.url.includes("8083") || p.url.includes("8085")));
   if (DIST) {
     check("judge mode: every model call came through the home site's proxy, with the site's key", router.records.length > 0 && router.records.every((r) => r.authOk && r.origin === null));
     check("judge mode: the proxy logged its calls", logs.home.some((l) => /POST \/api\/llm\/v1\/chat\/completions -> 200/.test(l)));
@@ -256,7 +264,8 @@ try {
   check("least privilege: a desk's front agent is never offered verify_ownership", deskFrontTools.includes("mcp_search_items") && !deskFrontTools.includes("mcp_verify_ownership"));
   check("least privilege: only the ownership checker gets verify_ownership, and not search", checkerTools.includes("mcp_verify_ownership") && !checkerTools.includes("mcp_search_items"));
   results.agentsCalled = [...new Set(router.records.map((r) => r.agent))];
-  check("agents: home's 3 agents and the desks' agents all ran", ["coordinator", "intake", "claim_helper", "sandline_desk", "creekline_desk", "ownership_checker"].every((a) => results.agentsCalled.includes(a)), results.agentsCalled.join(", "));
+  check("vendor: Oasis Mall's server read DemoVendor's API with its key", logs.vendor.some((l) => /GET \/api\/v1\/items -> 200/.test(l)));
+  check("agents: home's 3 agents and the desks' agents all ran", ["coordinator", "intake", "claim_helper", "sandline_desk", "creekline_desk", "oasis_desk", "ownership_checker"].every((a) => results.agentsCalled.includes(a)), results.agentsCalled.join(", "));
 } catch (error) {
   check("the test ran to the end", false, String(error).slice(0, 300));
 } finally {

@@ -24,6 +24,7 @@
     "bg": "#fbf7f0"
   },
   "sampleArea": "taxi from mall area",
+  "adapter": "builtin",
   "limits": {
     "attemptsPerSession": 3,
     "attemptsPerItemPerDay": 10,

@@ -1,0 +1,34 @@
+{
+  "en": {
+    "demo": "Demo project. Oasis Mall is a fictional organisation.",
+    "name": "Oasis Mall",
+    "lostfound": "Lost and Found",
+    "covers": "Items found anywhere in Oasis Mall.",
+    "why_title": "Why we never list found items",
+    "why_1": "We don't publish what we've found, so nobody can claim an item just by reading its description. To claim, you answer a few questions only the owner could know. Our own server checks your answers privately and only says whether they match.",
+    "why_2": "This desk also publishes an agent, so a lost and found assistant on another site can search here for you, after you agree.",
+    "ask": "Ask the desk",
+    "note": "Your messages go to the AI provider in the settings below. Never type your name, phone number or the item's private details here.",
+    "footer": "Deployed from the Lost and Found Desk Kit. Open source (MIT).",
+    "staff_link": "Staff",
+    "status_ready": "Assistant connected.",
+    "status_needs_model": "The assistant needs an AI model. Connect one in AI model settings below.",
+    "status_failed": "The assistant could not load. You can still use this page."
+  },
+  "ar": {
+    "demo": "مشروع تجريبي. مول الواحة جهة خيالية.",
+    "name": "مول الواحة",
+    "lostfound": "المفقودات",
+    "covers": "الأغراض الموجودة في أي مكان داخل مول الواحة.",
+    "why_title": "لماذا لا ننشر الأغراض التي نجدها",
+    "why_1": "لا ننشر ما وجدناه، حتى لا يستطيع أحد المطالبة بغرض لمجرد قراءة وصفه. للمطالبة، تجيب عن بضعة أسئلة لا يعرفها إلا المالك. يتحقق خادمنا من إجاباتك بسرية ويخبرك فقط إن كانت مطابقة.",
+    "why_2": "ينشر هذا المكتب أيضًا وكيلًا ذكيًا، حتى يتمكن مساعد المفقودات في موقع آخر من البحث هنا نيابةً عنك، بعد موافقتك.",
+    "ask": "اسأل المكتب",
+    "note": "تذهب رسائلك إلى مزوّد الذكاء الاصطناعي في الإعدادات أدناه. لا تكتب هنا اسمك أو رقم هاتفك أو التفاصيل الخاصة بالغرض.",
+    "footer": "تم إنشاؤه باستخدام حزمة مكتب المفقودات. مفتوح المصدر (MIT).",
+    "staff_link": "الموظفون",
+    "status_ready": "المساعد متصل.",
+    "status_needs_model": "يحتاج المساعد إلى نموذج ذكاء اصطناعي. اربطه من إعدادات نموذج الذكاء الاصطناعي أدناه.",
+    "status_failed": "تعذّر تحميل المساعد. لا يزال بإمكانك استخدام هذه الصفحة."
+  }
+}

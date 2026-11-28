@@ -24,6 +24,8 @@
     "bg": "#f3f6fb"
   },
   "sampleArea": "metro from mall station",
+  "adapter": "csv",
+  "csvFile": "items.csv",
   "limits": {
     "attemptsPerSession": 3,
     "attemptsPerItemPerDay": 10,

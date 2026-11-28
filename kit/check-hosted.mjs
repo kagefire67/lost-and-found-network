@@ -15,11 +15,11 @@ const run = (args) => {
   console.log(`${out.status === 0 ? "OK  " : "FAIL"} ${last}`);
   if (out.status !== 0) failed += 1;
 };
-const networks = { "sandline-taxi": "sandline_taxi_desk", "creekline-metro": "creekline_metro_desk" };
+const networks = { "sandline-taxi": "sandline_taxi_desk", "creekline-metro": "creekline_metro_desk", "oasis-mall": "oasis_mall_desk" };
 for (const [id, desk] of Object.entries(sites.desks)) {
   const url = desk.url.replace(/\/$/, "");
   run([`${url}/${networks[id] || `${id.replace(/-/g, "_")}_desk`}`, "--origin", new URL(home).origin]);
-  const init = await fetch(`${url}/api/mcp`, { method: "POST", headers: { "Content-Type": "application/json", Origin: new URL(home).origin }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }) }).catch((e) => ({ ok: false, status: e.message, headers: new Headers() }));
+  const init = await fetch(`${url}/api/mcp-search`, { method: "POST", headers: { "Content-Type": "application/json", Origin: new URL(home).origin }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }) }).catch((e) => ({ ok: false, status: e.message, headers: new Headers() }));
   const ok = init.ok && init.headers.get("mcp-session-id");
   console.log(`${ok ? "OK  " : "FAIL"} ${id} MCP server: ${ok ? "answers initialize with a session id" : `HTTP ${init.status}`}`);
   if (!ok) failed += 1;

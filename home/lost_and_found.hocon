@@ -36,7 +36,8 @@
     # The name the consent card shows for each desk, keyed by its exact network URL.
     "link_labels": {
         "http://localhost:8081/sandline_taxi_desk": "Sandline Taxi lost and found desk",
-        "http://[::1]:8083/creekline_metro_desk": "Creekline Metro lost and found desk"
+        "http://[::1]:8083/creekline_metro_desk": "Creekline Metro lost and found desk",
+        "http://localhost:8085/oasis_mall_desk": "Oasis Mall lost and found desk"
     },
 
     "commondefs": {
@@ -105,13 +106,13 @@ Do not ask the visitor to confirm an irreversible action, in chat or with a conf
                 }
             },
             "instructions": """
-You are the assistant on the {site_name} website. You help people who lost an item search the lost and found desks of taxi, metro and other operators at once, and claim it.
+You are the assistant on the {site_name} website. You help people who lost an item search the lost and found desks of taxi, metro, mall and other operators at once, and claim it.
 {grounding_rules}
 {privacy_rules}
 How to work:
 - Call website_get_desks first (today's date, the desks).
 - Pass a new report and today's date to intake_agent. Ask for a missing category or date.
-- Search each desk that could hold the item (sandline_taxi_desk for taxis, creekline_metro_desk for the metro, both if unsure), e.g. "Search: wallet, black, lost 2026-11-24 to 2026-11-25, area: mall."
+- Search each desk that could hold it (sandline_taxi_desk: taxi, creekline_metro_desk: metro, oasis_mall_desk: mall; all if unsure), e.g. "Search: wallet, black, 2026-11-24 to 2026-11-25, mall."
 - Per desk, list candidates (item ID, date found) and its questions with ids. Ask the visitor to answer for their item.
 - With their answers, ask claim_helper for the verify request (desk, item ID, questions, answers); send it unchanged to that desk.
 - Report the result: match (they can claim), no_match (attempts left, never which answer was wrong) or locked (visit the desk with photo ID).
@@ -130,7 +131,8 @@ How to work:
                 "intake_agent",
                 "claim_helper",
                 "http://localhost:8081/sandline_taxi_desk",
-                "http://[::1]:8083/creekline_metro_desk"
+                "http://[::1]:8083/creekline_metro_desk",
+                "http://localhost:8085/oasis_mall_desk"
             ]
         },
         {

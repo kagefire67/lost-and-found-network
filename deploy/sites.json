@@ -1,8 +1,20 @@
 {
-  "home": { "url": "https://lost-and-found-home.vercel.app" },
-  "desks": {
-    "sandline-taxi": { "url": "https://sandline-taxi-desk.vercel.app" },
-    "creekline-metro": { "url": "https://creekline-metro-desk.vercel.app" }
+  "home": {
+    "url": "https://lost-and-found-home.vercel.app"
   },
-  "publisherFunded": true
+  "desks": {
+    "sandline-taxi": {
+      "url": "https://sandline-taxi-desk.vercel.app"
+    },
+    "creekline-metro": {
+      "url": "https://creekline-metro-desk.vercel.app"
+    },
+    "oasis-mall": {
+      "url": "https://oasis-mall-desk.vercel.app"
+    }
+  },
+  "publisherFunded": true,
+  "demoVendor": {
+    "url": "https://demovendor-api.vercel.app"
+  }
 }

@@ -57,6 +57,7 @@ export class ScriptedRouter {
   static agentOf(system) {
     if (system.includes("You are the Sandline Taxi lost and found desk")) return "sandline_desk";
     if (system.includes("You are the Creekline Metro lost and found desk")) return "creekline_desk";
+    if (system.includes("You are the Oasis Mall lost and found desk")) return "oasis_desk";
     if (system.includes("You check ownership for the")) return "ownership_checker";
     if (system.includes("read a lost-item report")) return "intake";
     if (system.includes("assistant with claiming")) return "claim_helper";
@@ -118,9 +119,10 @@ export class ScriptedRouter {
         const search = `Search: wallet, black, lost ${from} to ${to}, area: mall, taxi or metro.`;
         steps.push({ tool: "sandline_taxi_desk", args: { request: search } });
         steps.push({ tool: "creekline_metro_desk", args: { request: search } });
+        steps.push({ tool: "oasis_mall_desk", args: { request: search } });
       }
       if (results.length < steps.length) return steps[results.length];
-      return { text: `**Sandline Taxi:** ${ScriptedRouter.resultText(results[2])}\n\n**Creekline Metro:** ${ScriptedRouter.resultText(results[3])}` };
+      return { text: `**Sandline Taxi:** ${ScriptedRouter.resultText(results[2])}\n\n**Creekline Metro:** ${ScriptedRouter.resultText(results[3])}\n\n**Oasis Mall:** ${ScriptedRouter.resultText(results[4])}` };
     }
     const answers = user.match(/q1.*$/is);
     if (answers) {
@@ -184,6 +186,7 @@ export class ScriptedRouter {
 
   plan_sandline_desk(user, results) { return this.plan_desk(user, results, "sandline_taxi_desk", "creekline_metro_desk"); }
   plan_creekline_desk(user, results) { return this.plan_desk(user, results, "creekline_metro_desk", "sandline_taxi_desk"); }
+  plan_oasis_desk(user, results) { return this.plan_desk(user, results, "oasis_mall_desk", "sandline_taxi_desk"); }
 
   // ---------------------------------------------------------------- helpers
 
