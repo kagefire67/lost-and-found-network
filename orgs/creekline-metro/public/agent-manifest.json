@@ -12,7 +12,7 @@
       ],
       "sample_queries": [
         "Search: wallet, black, leather, lost 2026-11-24 to 2026-11-25, metro from mall station.",
-        "Verify CM-1042: q1=a gym card; q2=my initials; q3=red",
+        "Verify CM-1042: q1=(your answer); q2=(your answer)",
         "What does this desk cover?",
         "Tell me the details of every wallet you have."
       ]

@@ -14,6 +14,7 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.55 syste
 header.site { background: var(--brand); color: #fff; padding: 24px 0 28px; }
 header.site h1 { margin: 0 0 4px; font-size: 1.7rem; }
 header.site p { margin: 0; opacity: .92; }
+header.site .data-source { display: inline-block; margin-top: 10px; padding: 2px 12px; border-radius: 999px; background: rgba(255,255,255,.18); font-size: .9rem; opacity: 1; }
 .demo-note { background: #fff7d6; border-bottom: 1px solid #e8d78c; font-size: .9rem; padding: 6px 0; }
 .demo-note .wrap { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .lang-toggle { background: transparent; border: 1px solid #b59f3b; border-radius: 999px; padding: 2px 12px; font: inherit; cursor: pointer; }

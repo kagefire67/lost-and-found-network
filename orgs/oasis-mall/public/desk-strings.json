@@ -1,5 +1,6 @@
 {
   "en": {
+    "data_source": "Data: vendor software (DemoVendor, live)",
     "demo": "Demo project. Oasis Mall is a fictional organisation.",
     "name": "Oasis Mall",
     "lostfound": "Lost and Found",
@@ -16,6 +17,7 @@
     "status_failed": "The assistant could not load. You can still use this page."
   },
   "ar": {
+    "data_source": "البيانات: برنامج مورّد (DemoVendor، مباشر)",
     "demo": "مشروع تجريبي. مول الواحة جهة خيالية.",
     "name": "مول الواحة",
     "lostfound": "المفقودات",

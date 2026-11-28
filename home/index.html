@@ -29,6 +29,57 @@
       <li data-i18n="step3">To claim, you answer questions only the owner could. The desk checks them on its own server.</li>
     </ol>
 
+    <!-- How the network connects: each place keeps its own system; adapters translate. -->
+    <figure class="system" aria-labelledby="system-title">
+      <h3 id="system-title" data-i18n="sys_title">One search, many systems</h3>
+      <div class="sys-grid">
+        <div class="sys-col">
+          <div class="sys-place"><strong data-i18n="sys_p1">Sandline Taxi</strong><span data-i18n="sys_s1">No system before: uses our staff page</span></div>
+          <div class="sys-arrow" aria-hidden="true">↓</div>
+          <div class="sys-adapter" data-i18n="sys_a1">builtin adapter</div>
+        </div>
+        <div class="sys-col">
+          <div class="sys-place"><strong data-i18n="sys_p2">Creekline Metro</strong><span data-i18n="sys_s2">Its own Excel sheet</span></div>
+          <div class="sys-arrow" aria-hidden="true">↓</div>
+          <div class="sys-adapter" data-i18n="sys_a2">CSV adapter</div>
+        </div>
+        <div class="sys-col">
+          <div class="sys-place"><strong data-i18n="sys_p3">Oasis Mall</strong><span data-i18n="sys_s3">Its vendor software (DemoVendor)</span></div>
+          <div class="sys-arrow" aria-hidden="true">↓</div>
+          <div class="sys-adapter" data-i18n="sys_a3">vendor adapter</div>
+        </div>
+      </div>
+      <div class="sys-arrow" aria-hidden="true">↓</div>
+      <div class="sys-kit"><strong data-i18n="sys_kit">Desk Kit</strong> <span data-i18n="sys_kit_s">Each place runs its own desk: an agent plus a private server. Secret details stay there.</span></div>
+      <div class="sys-arrow" aria-hidden="true">↓</div>
+      <div class="sys-search"><strong data-i18n="sys_search">One search</strong> <span data-i18n="sys_search_s">Lost and Found Network asks every desk at once.</span></div>
+      <figcaption data-i18n="sys_note">Every place keeps its own system and data. Our adapters translate, so anyone can join.</figcaption>
+    </figure>
+
+    <!-- For judges and testers. The answers below are FAKE demo data, shown on purpose.
+         They are never in an agent network file or a server response. -->
+    <details class="judge-panel">
+      <summary data-i18n="judge_title">Try it as a judge</summary>
+      <p class="judge-warning" data-i18n="judge_warning">Demo items only. Real desks never publish answers.</p>
+      <ol class="judge-steps">
+        <li><span data-i18n="judge_1">Type in the chat below:</span> <code dir="ltr">I lost a black leather wallet 2 days ago, at the mall, then in a taxi, then on the metro.</code></li>
+        <li data-i18n="judge_2">Click Allow on each card. All three places answer, each from its own system, with item numbers and questions only.</li>
+        <li data-i18n="judge_3">Pick one wallet and answer its questions with the owner's answers below (any 2 of 3). The desk says "match".</li>
+        <li data-i18n="judge_4">Say "claim it". Type a name and phone in the dialog: they go only to that one desk, never to the AI. You get a one-time claim code.</li>
+      </ol>
+      <div class="table-wrap"><table class="judge-table">
+        <thead><tr><th data-i18n="jt_desk">Desk</th><th data-i18n="jt_data">Data from</th><th data-i18n="jt_item">Item</th><th data-i18n="jt_answers">Owner's answers</th></tr></thead>
+        <tbody>
+          <tr><td data-i18n="sys_p1">Sandline Taxi</td><td data-i18n="jt_d1">staff page</td><td dir="ltr">ST-1042</td><td data-i18n="jt_r1">a gym card · initials MS · red lining</td></tr>
+          <tr><td data-i18n="sys_p2">Creekline Metro</td><td data-i18n="jt_d2">Excel sheet</td><td dir="ltr">CM-2207</td><td data-i18n="jt_r2">a student card · a football club logo · grey lining</td></tr>
+          <tr><td data-i18n="sys_p3">Oasis Mall</td><td data-i18n="jt_d3">DemoVendor</td><td dir="ltr">OM-50112</td><td data-i18n="jt_r3">a cinema ticket · a broken zip · blue inside</td></tr>
+        </tbody>
+      </table></div>
+      <h4 data-i18n="judge_scam_title">Try the scammer lockout</h4>
+      <p data-i18n="judge_scam">In a new chat, type: "I lost a black phone yesterday in a taxi." Then answer the phone ST-1043's questions with wrong guesses three times. You get "no match", "no match", then "locked", and the desk's staff get an alert. The desk never says which answer was wrong.</p>
+      <p class="judge-note" data-i18n="judge_reset">Demo items reset themselves an hour after they are claimed or locked, so everyone can try them.</p>
+    </details>
+
     <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
       <h2 id="assistant-heading" data-i18n="report">Report a lost item</h2>
       <p data-i18n="report_hint">Describe what you lost. The assistant searches the desks below for you.</p>

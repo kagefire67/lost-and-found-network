@@ -1,5 +1,6 @@
 {
   "en": {
+    "data_source": "Data: staff page",
     "demo": "Demo project. Sandline Taxi is a fictional organisation.",
     "name": "Sandline Taxi",
     "lostfound": "Lost and Found",
@@ -16,6 +17,7 @@
     "status_failed": "The assistant could not load. You can still use this page."
   },
   "ar": {
+    "data_source": "البيانات: صفحة الموظفين",
     "demo": "مشروع تجريبي. تاكسي ساندلاين جهة خيالية.",
     "name": "تاكسي ساندلاين",
     "lostfound": "المفقودات",

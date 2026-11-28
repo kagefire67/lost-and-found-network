@@ -16,11 +16,22 @@
 
 export class Desks {
   /**
+   * The same words each desk's own page shows (kit/build-desk.mjs, DATA_SOURCE_LABELS).
+   */
+  static DATA_SOURCE = {
+    builtin: { en: "Data: staff page", ar: "البيانات: صفحة الموظفين" },
+    csv: { en: "Data: Excel sheet (CSV import)", ar: "البيانات: جدول Excel (استيراد CSV)" },
+    "mock-vendor": { en: "Data: vendor software (DemoVendor, live)", ar: "البيانات: برنامج مورّد (DemoVendor، مباشر)" },
+  };
+
+  /**
    * The desks, in the order the page lists them.
    */
   static LIST = [
     {
       id: "sandline-taxi",
+      // Where this desk's items come from (its adapter). Must match its desk.config.json.
+      adapter: "builtin",
       name: "Sandline Taxi",
       kind: "Taxi operator",
       covers: "Items left in Sandline Taxi cabs anywhere in the city.",
@@ -30,6 +41,8 @@ export class Desks {
     },
     {
       id: "creekline-metro",
+      // Where this desk's items come from (its adapter). Must match its desk.config.json.
+      adapter: "csv",
       name: "Creekline Metro",
       kind: "Metro operator",
       covers: "Items left on Creekline Metro trains and in its stations.",
@@ -39,6 +52,8 @@ export class Desks {
     },
     {
       id: "oasis-mall",
+      // Where this desk's items come from (its adapter). Must match its desk.config.json.
+      adapter: "mock-vendor",
       name: "Oasis Mall",
       kind: "Shopping mall",
       covers: "Items found anywhere in Oasis Mall.",
@@ -85,7 +100,7 @@ export class Desks {
     return {
       today: Desks.today(now),
       // Agents get what they need to talk about a desk; claimUrl stays page-only.
-      desks: Desks.LIST.map(({ id, name, kind, covers, pageUrl }) => ({ id, name, kind, covers, pageUrl })),
+      desks: Desks.LIST.map(({ id, name, kind, covers, pageUrl, adapter }) => ({ id, name, kind, covers, pageUrl, dataSource: Desks.DATA_SOURCE[adapter].en })),
     };
   }
 }

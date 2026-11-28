@@ -13,7 +13,7 @@ export const ITEMS = [
     hidden_attributes: [
       { label: "contents", values: ["cinema ticket", "movie ticket", "تذكرة سينما"] },
       { label: "marks", values: ["broken zip", "zip broken", "سحاب مكسور"] },
-      { label: "interior_colour", values: ["blue", "أزرق"] },
+      { label: "interior_colour", values: ["blue", "أزرق", "زرقاء"] },
     ],
   },
   {

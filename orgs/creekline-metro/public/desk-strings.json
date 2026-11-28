@@ -1,5 +1,6 @@
 {
   "en": {
+    "data_source": "Data: Excel sheet (CSV import)",
     "demo": "Demo project. Creekline Metro is a fictional organisation.",
     "name": "Creekline Metro",
     "lostfound": "Lost and Found",
@@ -16,6 +17,7 @@
     "status_failed": "The assistant could not load. You can still use this page."
   },
   "ar": {
+    "data_source": "البيانات: جدول Excel (استيراد CSV)",
     "demo": "مشروع تجريبي. مترو كريكلاين جهة خيالية.",
     "name": "مترو كريكلاين",
     "lostfound": "المفقودات",

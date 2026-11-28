@@ -19,10 +19,16 @@ export class App {
       kind.textContent = desk.kind;
       const covers = document.createElement("p");
       covers.textContent = desk.covers;
-      item.append(link, " ", kind, covers);
+      const source = document.createElement("p");
+      source.className = "desk-source";
+      source.dataset.i18n = `src_${desk.adapter}`;
+      source.textContent = Desks.DATA_SOURCE[desk.adapter].en;
+      item.append(link, " ", kind, covers, source);
       list.append(item);
     }
     document.querySelector("#today").textContent = Desks.today().label;
+    // Let the language switch translate the labels added here.
+    document.dispatchEvent(new CustomEvent("page-strings-changed"));
   }
 }
 
