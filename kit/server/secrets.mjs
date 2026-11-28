@@ -25,11 +25,12 @@ export class Secrets {
    * :return: A hex digest.
    */
   static hashPhrase(pepper, phrase) {
-    return createHmac("sha256", pepper).update(Normalize.text(phrase)).digest("hex");
+    // Word order doesn't matter: "broken zip" and "zip broken" hash the same.
+    return createHmac("sha256", pepper).update(Normalize.wordSet(phrase)).digest("hex");
   }
 
   /**
-   * Hash every word run of an answer, to look them up in a set of accepted hashes.
+   * Hash every word set of an answer, to look them up in a set of accepted hashes.
    *
    * :param pepper: The server secret.
    * :param answer: The claimant's answer as typed.

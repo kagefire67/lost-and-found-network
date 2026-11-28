@@ -107,21 +107,33 @@ export class Normalize {
   }
 
   /**
-   * Every run of 1 to 4 consecutive words in a text. An answer "a gym card and a
-   * receipt" yields "gym", "gym card", "card and a receipt", ... so a known phrase can
-   * be found inside a longer answer.
+   * A phrase's words, de-duplicated and sorted, so word order doesn't matter:
+   * "zip broken" and "broken zip" both become "broken zip".
    *
-   * :param text: Normalised text.
-   * :return: A Set of word runs.
+   * :param text: Any text.
+   * :return: The canonical word set as one string.
+   */
+  static wordSet(text) {
+    return [...new Set(Normalize.text(text).split(" ").filter(Boolean))].sort().join(" ");
+  }
+
+  /**
+   * Every set of 1 to 4 words from an answer (order-free), so an accepted phrase is found
+   * inside a longer answer: "the zip is broken" contains the set "broken zip".
+   * Only the first 14 distinct words count, which keeps this small (at most ~1,500 sets).
+   *
+   * :param text: An answer as typed.
+   * :return: A Set of canonical word sets.
    */
   static phrases(text) {
-    const words = Normalize.text(text).split(" ").filter(Boolean);
+    const words = [...new Set(Normalize.text(text).split(" ").filter(Boolean))].slice(0, 14).sort();
     const out = new Set();
-    for (let i = 0; i < words.length; i += 1) {
-      for (let n = 1; n <= 4 && i + n <= words.length; n += 1) {
-        out.add(words.slice(i, i + n).join(" "));
-      }
-    }
+    const pick = (start, chosen) => {
+      if (chosen.length) out.add(chosen.join(" "));
+      if (chosen.length === 4) return;
+      for (let i = start; i < words.length; i += 1) pick(i + 1, [...chosen, words[i]]);
+    };
+    pick(0, []);
     return out;
   }
 }

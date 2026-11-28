@@ -11,6 +11,7 @@
 //   KV_REST_API_URL / KV_REST_API_TOKEN   the Upstash Redis store (when hosted)
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { makeSource } from "./adapters.mjs";
 import { DeskService } from "./desk-service.mjs";
 import { DeskHttpApi } from "./http-api.mjs";
 import { Secrets } from "./secrets.mjs";
@@ -23,25 +24,36 @@ import { storeFromEnv } from "./stores.mjs";
  */
 export async function loadDesk(orgDir, env = process.env) {
   const config = JSON.parse(await readFile(path.join(orgDir, "desk.config.json"), "utf8"));
-  const records = JSON.parse(await readFile(path.join(orgDir, "demo-items.json"), "utf8")).items;
-  return createDesk(config, records, env);
+  return createDesk(config, await readDeskData(orgDir, config), env);
+}
+
+/**
+ * Read the files the desk's adapter needs: demo-items.json (builtin) or the CSV (csv).
+ * mock-vendor reads nothing here: it asks DemoVendor's API when the server runs.
+ */
+export async function readDeskData(orgDir, config) {
+  const adapter = config.adapter || "builtin";
+  if (adapter === "builtin") return { records: JSON.parse(await readFile(path.join(orgDir, "demo-items.json"), "utf8")).items };
+  if (adapter === "csv") return { csvText: await readFile(path.join(orgDir, config.csvFile || "items.csv"), "utf8") };
+  return {};
 }
 
 /**
  * Build a desk from already-loaded data (used when hosted, where the data is bundled).
  *
  * :param config: The desk config.
- * :param records: The seed items.
+ * :param data: What readDeskData read: {records} or {csvText}; an array means {records}.
  * :param env: Environment variables.
  * :return: {config, service, api}
  */
-export function createDesk(config, records, env = process.env) {
+export function createDesk(config, data, env = process.env) {
   const pepper = env.DESK_PEPPER || Secrets.DEV_PEPPER;
   if (!env.DESK_PEPPER && env.VERCEL) {
     throw new Error("DESK_PEPPER is not set. Set a long random value in the hosting dashboard.");
   }
-  // Answers are hashed here, at load time. From now on the server keeps only hashes.
-  const items = DeskService.prepareItems(records, pepper);
+  // The adapter hashes answers as soon as it reads them. The server keeps only hashes.
+  const prepare = (records) => DeskService.prepareItems(records, pepper);
+  const items = makeSource(config, Array.isArray(data) ? { records: data } : data, env, prepare);
   const store = storeFromEnv(env, config.id);
   const service = new DeskService({ ...config, pepper }, items, store);
   const api = new DeskHttpApi(service, {

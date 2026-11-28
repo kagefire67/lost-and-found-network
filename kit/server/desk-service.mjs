@@ -48,7 +48,7 @@ export class DeskService {
   static SESSION_TTL = 2 * 60 * 60; // seconds
 
   /**
-   * For a SEED (demo) item, how long a lock, failures or a claim last, so the public demo
+   * For an item from the adapter (demo data), how long a lock, failures or a claim last, so the public demo
    * resets itself for the next tester. Null for real, staff-logged items: those never reset.
    *
    * :param itemId: An item id.
@@ -56,7 +56,7 @@ export class DeskService {
    */
   demoTtl(itemId) {
     const minutes = Number(this.config.demoResetMinutes) || 0;
-    return minutes > 0 && this.seedItems.has(itemId) ? minutes * 60 : null;
+    return minutes > 0 && this.seedIds.has(itemId) ? minutes * 60 : null;
   }
 
   /**
@@ -73,8 +73,10 @@ export class DeskService {
       claim: { ...DeskService.DEFAULTS.claim, ...(config.claim || {}) },
       search: { ...DeskService.DEFAULTS.search, ...(config.search || {}) },
     };
-    // Items from the desk's data file. Items staff log later live in the store.
-    this.seedItems = new Map(items.map((item) => [item.id, item]));
+    // Items from the desk's adapter (builtin, csv or mock-vendor). A plain array of
+    // prepared items also works. Items staff log on the staff page live in the store.
+    this.source = Array.isArray(items) ? { getItems: async () => new Map(items.map((i) => [i.id, i])) } : items;
+    this.seedIds = new Set();
     this.store = store;
     this.now = now;
   }
@@ -111,7 +113,9 @@ export class DeskService {
    * :return: A Map from item id to prepared item (hashes only).
    */
   async allItems() {
-    const all = new Map(this.seedItems);
+    const seeds = await this.source.getItems();
+    this.seedIds = new Set(seeds.keys());
+    const all = new Map(seeds);
     for (const id of await this.store.list("itemIds", 1000)) {
       const item = await this.store.get(`item:${id}`);
       if (item) all.set(item.id, item);
