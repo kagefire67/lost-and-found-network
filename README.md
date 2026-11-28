@@ -7,6 +7,10 @@ An entry for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpo
 built on the [Worldwide Agentic Web MVP spec](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md)
 (Profile 0.3). Every organisation and item in this repository is **fictional demo data**.
 
+**Lost and found is a world of islands. We connect them without anyone giving up their
+data.** Lost and found software already exists, but each system is an island that can't
+see the others. We don't replace them: we are the open layer that connects them.
+
 ## The problem
 
 When you lose something in a city, you have to contact every organisation separately:
@@ -80,7 +84,7 @@ Desk servers (same origin as their desk site; private)
 Needs **Node.js 22 or newer**. No `npm install`: the project has no dependencies.
 On Windows PowerShell, type `npm.cmd` instead of `npm`.
 
-Open three terminals in this folder and run one command in each:
+Open five terminals in this folder and run one command in each:
 
 ```bash
 npm run serve:home
@@ -91,9 +95,18 @@ npm run serve:sandline
 ```bash
 npm run serve:creekline
 ```
+```bash
+npm run serve:vendor
+```
+```bash
+npm run serve:oasis
+```
 
-Open <http://127.0.0.1:8080/>. The three sites use three different host names
-(`127.0.0.1`, `localhost`, `[::1]`), so they are three origins, as on the real web. To
+`serve:vendor` starts DemoVendor, the fictional lost and found software that Oasis Mall
+reads its items from.
+
+Open <http://127.0.0.1:8080/>. Each site is its own origin (`127.0.0.1:8080`,
+`localhost:8081`, `[::1]:8083`, `localhost:8085`), as on the real web. To
 chat locally, connect a model in **⚙ AI model settings** (for example **Connect with
 OpenRouter**). The hosted site pays for judges' model calls, so there they need no key.
 
@@ -110,6 +123,7 @@ date, so say you lost it two or three days ago.
 | Sandline Taxi | ST-1042 | black wallet | a **gym card** (or library card) · **initials MS** engraved · **red** lining |
 | Sandline Taxi | ST-1043 | black phone | **cat** wallpaper · **falcon** sticker · **green** case |
 | Creekline Metro | CM-2207 | black wallet | a **student card** · a **football club logo** · **grey** lining |
+| Oasis Mall | OM-50112 | black wallet | a **cinema ticket** · a **broken zip** · **blue** inside |
 
 The scammer path: answer ST-1043's questions wrongly three times. The item locks, and
 the alert appears on the Sandline staff page. Demo items reset themselves an hour after
@@ -175,7 +189,58 @@ node kit/csv-import.mjs <desk URL> items.csv
 - **Deploy:** `npm run package` builds a Vercel-ready folder per site. See
   [DEPLOY.md](DEPLOY.md).
 
-Sandline Taxi and Creekline Metro are just two configs built by this kit.
+Sandline Taxi, Creekline Metro and Oasis Mall are just three configs built by this kit,
+each on a different adapter.
+
+## Adapters: join with the system you already have
+
+Each place picks one adapter in its `desk.config.json`. The adapter runs on the place's
+own server, next to its data, and only **reads** it.
+
+| Demo place | `"adapter"` | Where its items live |
+|---|---|---|
+| Sandline Taxi | `"builtin"` | Logged on the kit's staff page (plus seed items in `demo-items.json`) |
+| Creekline Metro | `"csv"` | A spreadsheet it exports: `orgs/creekline-metro/items.csv` |
+| Oasis Mall | `"mock-vendor"` | **DemoVendor**, a fictional lost and found product, read over its API |
+
+One search finds items in all three. DemoVendor (`demo-vendor/`) is made up for the demo.
+It stands in for the commercial software some places already use, so they can join
+without switching. It is not based on any real product.
+
+### Write an adapter for your system
+
+An adapter is one object with one method, in `kit/server/adapters.mjs`:
+
+```js
+class MySystemSource {
+  async getItems() {
+    // 1. Read your system: an API, a database view, a file. Read-only.
+    // 2. Turn each found item into the kit's record:
+    //    { id, category, colour, foundOn: "YYYY-MM-DD", area,
+    //      questions: [{ id: "q1", text: { en, ar }, answers: ["accepted", "phrases"] }, ...] }
+    //    Give at least 2 hidden-detail questions per item, or skip the item.
+    // 3. Hash the answers at once and return a Map of id -> item:
+    return new Map(this.prepare(records).map((item) => [item.id, item]));
+  }
+}
+```
+
+Then add a name for it in `makeSource()` and pick it in `desk.config.json`. The rules,
+which the tests check for every adapter:
+
+- **Read-only.** Never write back to the place's system.
+- **Server-side only.** Your system's address and key come from environment variables
+  on the desk's server, never from the browser or the repository.
+- **Hash straight away.** Pass records through `prepare` (`DeskService.prepareItems`),
+  so readable answers are never kept. Search then returns only IDs and questions.
+- **Skip what you can't verify.** Items without at least 2 questions, or already
+  returned, are left out.
+- **Fail closed.** If your system is down, return the last good list or nothing. Never
+  make items up.
+
+`MockVendorSource` is a complete example: it maps DemoVendor's own field names to ours
+with a `questionMap` in the config, refreshes every 60 seconds, and keeps the last good
+list if DemoVendor goes down.
 
 ## Spec conformance
 
@@ -187,9 +252,10 @@ See [CONFORMANCE.md](CONFORMANCE.md) for each check and how to see it.
 |---|---|
 | `home/` | The home site: page, 3-agent network (`lost_and_found.hocon`), `create_claim` action, private claim dialog |
 | `orgs/<desk>/desk.config.json` | A desk's settings |
-| `orgs/<desk>/demo-items.json` | A desk's fake seed items. Server-only, never in `public/`. |
+| `orgs/<desk>/demo-items.json`, `items.csv` | A desk's fake items, for the builtin and csv adapters. Server-only, never in `public/`. |
+| `demo-vendor/` | DemoVendor, the fictional vendor system Oasis Mall reads (`mock-vendor` adapter) |
 | `orgs/<desk>/public/` | The desk's built website. Don't edit it: rebuild with the kit. |
-| `kit/server/` | The shared desk server: search, verify, limits, claim codes, staff API, paid model proxy, stores |
+| `kit/server/` | The shared desk server: adapters, search, verify, limits, claim codes, staff API, paid model proxy, stores |
 | `kit/templates/desk/` | Desk Kit templates |
 | `kit/*.mjs` | Kit commands: build, new desk, dev server, package, preview, CSV import, hosted check |
 | `deploy/` | Where each site is hosted |
