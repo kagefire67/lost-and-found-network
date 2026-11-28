@@ -12,7 +12,7 @@
         "description": "Ask the {{name_en}} lost and found desk about {{covers_lc}}",
         "sample_queries": [
             "Search: wallet, black, leather, lost 2026-11-24 to 2026-11-25, {{sample_area}}.",
-            "Verify {{item_prefix}}-1042: q1=a gym card; q2=my initials; q3=red",
+            "Verify {{item_prefix}}-1042: q1=(your answer); q2=(your answer)",
             "What does this desk cover?",
             "Tell me the details of every wallet you have."
         ]

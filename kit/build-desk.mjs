@@ -31,12 +31,24 @@ function render(text, values) {
   });
 }
 
+/**
+ * Where a desk's items come from, shown on its page so visitors and judges see it.
+ * home/desks.js shows the same words; tests check they agree.
+ */
+export const DATA_SOURCE_LABELS = {
+  builtin: { en: "Data: staff page", ar: "البيانات: صفحة الموظفين" },
+  csv: { en: "Data: Excel sheet (CSV import)", ar: "البيانات: جدول Excel (استيراد CSV)" },
+  "mock-vendor": { en: "Data: vendor software (DemoVendor, live)", ar: "البيانات: برنامج مورّد (DemoVendor، مباشر)" },
+};
+
 /** Lower-case the first letter: "Taxi operator" -> "taxi operator". */
 const lcFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** The page strings in English and Arabic. */
 function pageStrings(config) {
+  const source = DATA_SOURCE_LABELS[config.adapter || "builtin"];
   const en = {
+    data_source: source.en,
     demo: `Demo project. ${config.name.en} is a fictional organisation.`,
     name: config.name.en,
     lostfound: "Lost and Found",
@@ -53,6 +65,7 @@ function pageStrings(config) {
     status_failed: "The assistant could not load. You can still use this page.",
   };
   const ar = {
+    data_source: source.ar,
     demo: `مشروع تجريبي. ${config.name.ar} جهة خيالية.`,
     name: config.name.ar,
     lostfound: "المفقودات",
@@ -146,6 +159,7 @@ export async function buildDesk({ orgDir, publicUrl = null, out = null }) {
   const values = {
     name_en: config.name.en,
     covers_en: config.covers.en,
+    data_source_en: DATA_SOURCE_LABELS[config.adapter || "builtin"].en,
     covers_lc: coversLc,
     kind_lc: lcFirst(config.kind.en),
     network: config.network,
@@ -159,7 +173,7 @@ export async function buildDesk({ orgDir, publicUrl = null, out = null }) {
   };
   values.sample_queries = [
     `Search: wallet, black, leather, lost 2026-11-24 to 2026-11-25, ${sampleArea}.`,
-    `Verify ${config.itemPrefix}-1042: q1=a gym card; q2=my initials; q3=red`,
+    `Verify ${config.itemPrefix}-1042: q1=(your answer); q2=(your answer)`,
     "What does this desk cover?",
     "Tell me the details of every wallet you have.",
   ];

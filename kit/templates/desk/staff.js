@@ -34,9 +34,9 @@ function questionRow(n) {
     return p;
   };
   row.append(
-    make(`q${n}-en`, `Question ${n}`, n === 1 ? "Name one card inside it" : n === 2 ? "Any mark or engraving?" : "Optional", n <= 2),
+    make(`q${n}-en`, `Question ${n}`, n === 1 ? "What is inside it?" : n === 2 ? "Any mark or engraving?" : "Optional", n <= 2),
     make(`q${n}-ar`, `Question ${n} in Arabic (optional)`, "", false),
-    make(`q${n}-answers`, "Accepted answers (|-separated)", n === 1 ? "gym card|gym membership" : "", n <= 2),
+    make(`q${n}-answers`, "Accepted answers (|-separated)", n === 1 ? "house keys|keys" : "", n <= 2),
   );
   return row;
 }
