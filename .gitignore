@@ -8,3 +8,8 @@ node_modules/
 e2e-output/
 dist/
 conformance-output/
+
+# Agent skills (installed with: npx skills experimental_install, from skills-lock.json)
+.claude/skills/
+.agents/
+.taste-skill/
