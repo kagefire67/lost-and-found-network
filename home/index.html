@@ -1,109 +1,323 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-type="software" data-radius="soft" data-buttons="arrow" data-motion>
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lost and Found Network</title>
-  <meta name="description" content="Report a lost item once and search every taking-part lost and found desk.">
-  <link rel="stylesheet" href="styles.css">
-  <!-- The page's own script, then the assistant. The page works without the assistant. -->
-  <script type="module" src="home-page.js"></script>
-  <script type="module" src="app.js"></script>
-  <script type="module" src="site.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lost and Found Network: one search across lost and found desks</title>
+<meta name="description" content="Report a lost item once and an assistant asks every taking-part lost and found desk for you, while the details that prove ownership stay on each desk's server.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lost and Found Network: one search across lost and found desks">
+<meta property="og:description" content="One report checks taxi, metro and mall desks at once. Only the owner's answers unlock an item.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#1c1c1c">
+<!-- <link rel="canonical" href="https://[the hosted home address]/">  (set once the site is hosted) -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=JetBrains+Mono:wght@400..500&family=Noto+Sans+Arabic:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #1c1c1c; --p-surface: #262626; --p-ink: #f1f1ef; --p-muted: #9a9b96;
+  --p-accent: #8fa68e; --p-accent-ink: #1c1c1c; --p-action: #8fa68e; --p-action-ink: #1c1c1c;
+  --p-inv-bg: #c8c5ba; --p-inv-surface: #bab8ae; --p-inv-ink: #1c1c1c; --p-inv-muted: #454442;
+  --p-inv-accent: #1c1c1c; --p-inv-accent-ink: #c8c5ba; --p-inv-action: #1c1c1c; --p-inv-action-ink: #c8c5ba;
+  --font-display: "Onest", system-ui, sans-serif;
+  --font-text: "Onest", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/word-highlight/moment.js">
+<!-- The page's own scripts. The page works without the assistant. -->
+<script type="module" src="home-page.js"></script>
+<script type="module" src="app.js"></script>
+<script type="module" src="site.js"></script>
 </head>
 <body>
-  <div class="demo-note"><div class="wrap"><span data-i18n="demo">Demo project. Every organisation on this site is fictional, and so is every item.</span>
-    <button type="button" id="lang-toggle" class="lang-toggle" lang="ar">العربية</button></div></div>
-  <header class="site">
-    <div class="wrap">
-      <h1 data-i18n="title">Lost and Found Network</h1>
-      <p data-i18n="pitch">Lost something? Report it once. Your assistant asks every taking-part lost and found desk for you, and the details that prove it's yours stay private.</p>
+<!-- Plan (design-taste-frontend). Kind: software (an AI search across lost and found desks).
+     Deal: hero split · palette charcoal-room-sage (a near-black ground with a muted sage accent: the
+     after-hours look of a transit control room, where lost items are logged) · type onest · nav-centre ·
+     footer-dark · close-type · rhythm surface-pairs · buttons arrow · mark dots · moment word-highlight.
+     Sections: hero (product window) · report (the live assistant, app frame) · network (how places
+     connect, diagram) · security (2x2 features with UI fragments) · statement (word-highlight, surface) ·
+     desks (open tiles, surface) · judges (demo answers, calm) · footer.closing. -->
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top" data-i18n="skip">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="dots" aria-hidden="true"></span><span data-i18n="brand">Lost and Found Network</span></a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#report" data-i18n="nav_assistant">Assistant</a></div>
+      <div class="nav__item"><a class="nav__link" href="#network" data-i18n="nav_network">Network</a></div>
+      <div class="nav__item"><a class="nav__link" href="#security" data-i18n="nav_safety">Safety</a></div>
+      <div class="nav__item"><a class="nav__link" href="#desks" data-i18n="nav_desks">Desks</a></div>
+    </nav>
+    <div class="nav__actions">
+      <button type="button" id="lang-toggle" class="nav__link lang-toggle" lang="ar">العربية</button>
+      <a class="btn btn--primary" href="#report" data-i18n="cta">Report a lost item</a>
     </div>
-  </header>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
 
-  <main class="wrap">
-    <h2 data-i18n="how">How it works</h2>
-    <ol class="steps">
-      <li data-i18n="step1">Tell the assistant what you lost, when and where, in English or Arabic.</li>
-      <li data-i18n="step2">It asks each desk, after you agree on a card. Desks only get general details, like "black wallet, Tuesday, taxi".</li>
-      <li data-i18n="step3">To claim, you answer questions only the owner could. The desk checks them on its own server.</li>
-    </ol>
-
-    <!-- How the network connects: each place keeps its own system; adapters translate. -->
-    <figure class="system" aria-labelledby="system-title">
-      <h3 id="system-title" data-i18n="sys_title">One search, many systems</h3>
-      <div class="sys-grid">
-        <div class="sys-col">
-          <div class="sys-place"><strong data-i18n="sys_p1">Sandline Taxi</strong><span data-i18n="sys_s1">No system before: uses our staff page</span></div>
-          <div class="sys-arrow" aria-hidden="true">↓</div>
-          <div class="sys-adapter" data-i18n="sys_a1">builtin adapter</div>
-        </div>
-        <div class="sys-col">
-          <div class="sys-place"><strong data-i18n="sys_p2">Creekline Metro</strong><span data-i18n="sys_s2">Its own Excel sheet</span></div>
-          <div class="sys-arrow" aria-hidden="true">↓</div>
-          <div class="sys-adapter" data-i18n="sys_a2">CSV adapter</div>
-        </div>
-        <div class="sys-col">
-          <div class="sys-place"><strong data-i18n="sys_p3">Oasis Mall</strong><span data-i18n="sys_s3">Its vendor software (DemoVendor)</span></div>
-          <div class="sys-arrow" aria-hidden="true">↓</div>
-          <div class="sys-adapter" data-i18n="sys_a3">vendor adapter</div>
+<main id="top">
+  <!-- HERO: split. The words left; one window of the assistant right, as live HTML. -->
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <p class="hero__kicker" data-i18n="hero_kicker">Demo network of 3 fictional desks</p>
+        <h1 id="hero-h" data-i18n="hero_h1">Lost and found search for every desk</h1>
+        <p class="hero__lead" data-i18n="hero_lead">Describe what you lost once. Your assistant asks each taxi, metro and mall desk, and an item is released only to someone who answers its hidden questions.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="#report"><span data-i18n="cta">Report a lost item</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <a class="btn btn--secondary" href="#judges" data-i18n="cta_judges">Try the judge demo</a>
         </div>
       </div>
-      <div class="sys-arrow" aria-hidden="true">↓</div>
-      <div class="sys-kit"><strong data-i18n="sys_kit">Desk Kit</strong> <span data-i18n="sys_kit_s">Each place runs its own desk: an agent plus a private server. Secret details stay there.</span></div>
-      <div class="sys-arrow" aria-hidden="true">↓</div>
-      <div class="sys-search"><strong data-i18n="sys_search">One search</strong> <span data-i18n="sys_search_s">Lost and Found Network asks every desk at once.</span></div>
-      <figcaption data-i18n="sys_note">Every place keeps its own system and data. Our adapters translate, so anyone can join.</figcaption>
-    </figure>
-
-    <!-- For judges and testers. The answers below are FAKE demo data, shown on purpose.
-         They are never in an agent network file or a server response. -->
-    <details class="judge-panel">
-      <summary data-i18n="judge_title">Try it as a judge</summary>
-      <p class="judge-warning" data-i18n="judge_warning">Demo items only. Real desks never publish answers.</p>
-      <ol class="judge-steps">
-        <li><span data-i18n="judge_1">Type in the chat below:</span> <code dir="ltr">I lost a black leather wallet 2 days ago, at the mall, then in a taxi, then on the metro.</code></li>
-        <li data-i18n="judge_2">Click Allow on each card. All three places answer, each from its own system, with item numbers and questions only.</li>
-        <li data-i18n="judge_3">Pick one wallet and answer its questions with the owner's answers below (any 2 of 3). The desk says "match".</li>
-        <li data-i18n="judge_4">Say "claim it". Type a name and phone in the dialog: they go only to that one desk, never to the AI. You get a one-time claim code.</li>
-      </ol>
-      <div class="table-wrap"><table class="judge-table">
-        <thead><tr><th data-i18n="jt_desk">Desk</th><th data-i18n="jt_data">Data from</th><th data-i18n="jt_item">Item</th><th data-i18n="jt_answers">Owner's answers</th></tr></thead>
-        <tbody>
-          <tr><td data-i18n="sys_p1">Sandline Taxi</td><td data-i18n="jt_d1">staff page</td><td dir="ltr">ST-1042</td><td data-i18n="jt_r1">a gym card · initials MS · red lining</td></tr>
-          <tr><td data-i18n="sys_p2">Creekline Metro</td><td data-i18n="jt_d2">Excel sheet</td><td dir="ltr">CM-2207</td><td data-i18n="jt_r2">a student card · a football club logo · grey lining</td></tr>
-          <tr><td data-i18n="sys_p3">Oasis Mall</td><td data-i18n="jt_d3">DemoVendor</td><td dir="ltr">OM-50112</td><td data-i18n="jt_r3">a cinema ticket · a broken zip · blue inside</td></tr>
-        </tbody>
-      </table></div>
-      <h4 data-i18n="judge_scam_title">Try the scammer lockout</h4>
-      <p data-i18n="judge_scam">In a new chat, type: "I lost a black phone yesterday in a taxi." Then answer the phone ST-1043's questions with wrong guesses three times. You get "no match", "no match", then "locked", and the desk's staff get an alert. The desk never says which answer was wrong.</p>
-      <p class="judge-note" data-i18n="judge_reset">Demo items reset themselves an hour after they are claimed or locked, so everyone can try them.</p>
-    </details>
-
-    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-      <h2 id="assistant-heading" data-i18n="report">Report a lost item</h2>
-      <p data-i18n="report_hint">Describe what you lost. The assistant searches the desks below for you.</p>
-      <p class="assistant-note" data-i18n="note">Your messages go to this site's AI model, or to the provider you choose in the settings below. A desk is contacted only after you agree on a card. Your name and phone go only to the one desk you approve, never to the AI.</p>
-      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still contact each desk from its page.</p>
-      <div id="agent-app">
-        <div data-ns-slot="header"></div>
-        <div class="assistant-panels">
-          <div data-ns-slot="chat"></div>
-          <div data-ns-slot="agents"></div>
+      <div class="hero__media span-6 start-7 window" role="img" aria-label="The assistant searching three desks for a black wallet" data-i18n-aria="hero_window_label">
+        <div class="window__bar"><span class="window__dots" aria-hidden="true"><i></i><i></i><i></i></span><span data-i18n="brand">Lost and Found Network</span></div>
+        <div class="window__body">
+          <p class="bubble bubble--me" data-i18n="win_user">Black leather wallet, Tuesday evening. The mall, then a taxi home.</p>
+          <p class="window__label" data-i18n="win_asked">Asked 3 desks, after you allowed each</p>
+          <ul class="hits">
+            <li><span class="hits__desk" data-i18n="sys_p1">Sandline Taxi</span><span class="hits__src" data-i18n="jt_d1">staff page</span><code dir="ltr">ST-1042</code></li>
+            <li><span class="hits__desk" data-i18n="sys_p2">Creekline Metro</span><span class="hits__src" data-i18n="jt_d2">Excel sheet</span><code dir="ltr">CM-2207</code></li>
+            <li><span class="hits__desk" data-i18n="sys_p3">Oasis Mall</span><span class="hits__src" data-i18n="jt_d3">DemoVendor</span><code dir="ltr">OM-50112</code></li>
+          </ul>
+          <p class="window__label" data-i18n="win_questions">Sandline Taxi asks, for ST-1042</p>
+          <ol class="qs">
+            <li data-i18n="win_q1">Name one card that is inside it.</li>
+            <li data-i18n="win_q2">Does it have a mark or engraving?</li>
+            <li data-i18n="win_q3">What colour is the lining inside?</li>
+          </ol>
         </div>
-        <div data-ns-slot="settings"></div>
+        <div class="ly-float">
+          <div class="ly-float__row"><span class="ly-live" data-i18n="win_match">Match</span><code dir="ltr">ST-1042</code></div>
+          <div class="ly-float__title" data-i18n="win_float">Checked on Sandline Taxi's own server</div>
+        </div>
       </div>
-    </section>
+    </div></div>
+  </section>
 
-    <section id="claim-codes" class="claim-codes" aria-live="polite" hidden>
-      <h2 data-i18n="codes">Your claim codes</h2>
-    </section>
+  <!-- APP FRAME: the real assistant, running in this browser. Keep the ids: site.js and the
+       runtime use #assistant-status and #agent-app, and fill the data-ns-slot elements. -->
+  <section class="section" id="report" aria-labelledby="assistant-heading">
+    <div class="wrap">
+      <div class="grid report-head">
+        <h2 id="assistant-heading" class="span-6" data-i18n="report_h2">The lost and found assistant</h2>
+        <p class="span-6 start-7" data-i18n="report_lead">Write what you lost, roughly when and where. A desk is asked only after you allow it, and your name never goes to the AI.</p>
+      </div>
+      <div class="app-frame" id="assistant">
+        <p id="assistant-status" class="app-frame__status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still contact each desk from its page.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div class="assistant-aside">
+              <div data-ns-slot="agents"></div>
+              <div id="claim-codes" class="claim-codes" aria-live="polite" hidden>
+                <h3 data-i18n="codes">Your claim codes</h3>
+              </div>
+            </div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <h2 data-i18n="desks">Desks you can search</h2>
-    <p><span data-i18n="today">Today is</span> <span id="today"></span>.</p>
-    <ul id="desk-list"></ul>
-  </main>
+  <!-- NETWORK: how three places with three systems answer one search. -->
+  <section class="section" id="network" aria-labelledby="network-h">
+    <div class="wrap">
+      <div class="grid split">
+        <div class="span-5 split__text">
+          <h2 id="network-h" data-i18n="net_h2">One search across three systems</h2>
+          <p class="t-lead" data-i18n="net_lead">Each place keeps its own records. A small adapter on its own server reads them, so no shared database ever holds anyone's items.</p>
+          <ul class="facts">
+            <li data-i18n="net_f1">Sandline Taxi logs items on our staff page.</li>
+            <li data-i18n="net_f2">Creekline Metro keeps an Excel sheet.</li>
+            <li data-i18n="net_f3">Oasis Mall runs vendor software, read over its API.</li>
+          </ul>
+        </div>
+        <figure class="span-6 start-7 system" aria-labelledby="system-title">
+          <h3 id="system-title" data-i18n="sys_title">One search, many systems</h3>
+          <div class="sys-diagram" role="img" aria-label="Three places, each with its own system and adapter, feed one Desk Kit and one search" data-i18n-aria="sys_diagram_label">
+          <div class="sys-grid">
+            <div class="sys-col">
+              <div class="sys-place"><strong data-i18n="sys_p1">Sandline Taxi</strong><span data-i18n="sys_s1">No system before: uses our staff page</span></div>
+              <div class="sys-arrow" aria-hidden="true">↓</div>
+              <div class="sys-adapter" data-i18n="sys_a1">builtin adapter</div>
+            </div>
+            <div class="sys-col">
+              <div class="sys-place"><strong data-i18n="sys_p2">Creekline Metro</strong><span data-i18n="sys_s2">Its own Excel sheet</span></div>
+              <div class="sys-arrow" aria-hidden="true">↓</div>
+              <div class="sys-adapter" data-i18n="sys_a2">CSV adapter</div>
+            </div>
+            <div class="sys-col">
+              <div class="sys-place"><strong data-i18n="sys_p3">Oasis Mall</strong><span data-i18n="sys_s3">Its vendor software (DemoVendor)</span></div>
+              <div class="sys-arrow" aria-hidden="true">↓</div>
+              <div class="sys-adapter" data-i18n="sys_a3">vendor adapter</div>
+            </div>
+          </div>
+          <div class="sys-arrow" aria-hidden="true">↓</div>
+          <div class="sys-kit"><strong data-i18n="sys_kit">Desk Kit</strong> <span data-i18n="sys_kit_s">Each place runs its own desk: an agent plus a private server. Secret details stay there.</span></div>
+          <div class="sys-arrow" aria-hidden="true">↓</div>
+          <div class="sys-search"><strong data-i18n="sys_search">One search</strong> <span data-i18n="sys_search_s">Lost and Found Network asks every desk at once.</span></div>
+          </div>
+          <figcaption data-i18n="sys_note">Every place keeps its own system and data. Our adapters translate, so anyone can join.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
 
-  <footer><div class="wrap" data-i18n="footer">Open source (MIT). Built on the Worldwide Agentic Web MVP spec: the agents run in your browser.</div></footer>
+  <!-- SECURITY: four features, each with a small piece of the product's own UI. -->
+  <section class="section" id="security" aria-labelledby="security-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="security-h" data-i18n="sec_h2">What keeps a found item with its owner</h2>
+      </div>
+      <div class="grid features">
+        <article class="card span-6 feature">
+          <div class="feature__ui" role="img" aria-label="" data-i18n-aria="feat_ui_1">
+            <div class="ui-row"><code dir="ltr">ST-1042</code><span data-i18n="ui_found">found 26 Nov</span><span class="ui-tag" data-i18n="ui_3q">3 questions</span></div>
+          </div>
+          <h3 data-i18n="sec_1_t">Hides every item's details</h3>
+          <p data-i18n="sec_1_p">A search returns item numbers and questions, never what the item looks like.</p>
+        </article>
+        <article class="card span-6 feature">
+          <div class="feature__ui" role="img" aria-label="" data-i18n-aria="feat_ui_2">
+            <div class="ui-row"><span class="ui-tag ui-tag--ok" data-i18n="ui_match">match</span><span class="ui-tag ui-tag--no" data-i18n="ui_nomatch">no match</span></div>
+          </div>
+          <h3 data-i18n="sec_2_t">Checks answers on the desk's server</h3>
+          <p data-i18n="sec_2_p">Plain code compares hashed answers and replies match or no match, never which answer was wrong.</p>
+        </article>
+        <article class="card span-6 feature">
+          <div class="feature__ui" role="img" aria-label="" data-i18n-aria="feat_ui_3">
+            <div class="ui-row"><span class="tries" aria-hidden="true"><i></i><i></i><i></i></span><span class="ui-tag ui-tag--no" data-i18n="ui_locked">locked, staff alerted</span></div>
+          </div>
+          <h3 data-i18n="sec_3_t">Locks an item after three wrong tries</h3>
+          <p data-i18n="sec_3_p">Guessing stops at three. The desk's staff see an alert and check the owner in person.</p>
+        </article>
+        <article class="card span-6 feature">
+          <div class="feature__ui" role="img" aria-label="" data-i18n-aria="feat_ui_4">
+            <div class="ui-row"><code class="ui-code" dir="ltr">K7QM-4XPA</code><span data-i18n="ui_one_desk">Sandline Taxi only</span></div>
+          </div>
+          <h3 data-i18n="sec_4_t">Sends your contact to one desk</h3>
+          <p data-i18n="sec_4_p">Your name and phone go from a private form to the matched desk, never to the AI.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOMENT: word-highlight, one statement in its own section. -->
+  <section class="section statement ground-surface" id="adapters" data-moment="word-highlight" aria-label="Adapters" data-i18n-aria="adapters_label">
+    <div class="wrap">
+      <p class="t-label" data-i18n="adapters_label">Adapters</p>
+      <p class="mo-wh__text" data-i18n-html="statement" data-i18n-lang="en">Every place keeps its own system and data. Our adapters translate, so a taxi firm with a staff page, a metro with an Excel sheet and a mall on vendor software all answer <strong>one search</strong>.</p>
+    </div>
+  </section>
+
+  <!-- DESKS: open tiles from desks.js (app.js renders them, with each desk's data source). -->
+  <section class="section ground-surface" id="desks" aria-labelledby="desks-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="desks-h" data-i18n="desks">Desks on the network</h2>
+        <p><span data-i18n="desks_lead">Three fictional desks, each on its own server and address. A new venue starts one from a single config file.</span> <span data-i18n="today">Today is</span> <span id="today"></span>.</p>
+      </div>
+      <ul id="desk-list" class="grid desk-tiles"></ul>
+    </div>
+  </section>
+
+  <!-- JUDGES: demo items and their answers. FAKE demo data, shown on purpose; never in an agent
+       network file or a server response. -->
+  <section class="section" id="judges" aria-labelledby="judges-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="judges-h" data-i18n="judges_h2">Questions and answers for the demo items</h2>
+        <p class="judge-warning"><span data-i18n="judge_warning">Demo items only. Real desks never publish answers.</span> <span data-i18n="judge_reset">Demo items reset themselves an hour after they are claimed or locked, so everyone can try them.</span></p>
+      </div>
+      <details class="judge-panel" open>
+        <summary data-i18n="judge_title">Try it as a judge</summary>
+        <div class="grid judge-grid">
+          <div class="span-5">
+            <ol class="judge-steps">
+              <li><span data-i18n="judge_1">Type in the chat below:</span> <code dir="ltr">I lost a black leather wallet 2 days ago, at the mall, then in a taxi, then on the metro.</code></li>
+              <li data-i18n="judge_2">Click Allow on each card. All three places answer, each from its own system, with item numbers and questions only.</li>
+              <li data-i18n="judge_3">Pick one wallet and answer its questions with the owner's answers below (any 2 of 3). The desk says "match".</li>
+              <li data-i18n="judge_4">Say "claim it". Type a name and phone in the dialog: they go only to that one desk, never to the AI. You get a one-time claim code.</li>
+            </ol>
+          </div>
+          <div class="span-6 start-7">
+            <div class="table-wrap"><table class="judge-table">
+              <thead><tr><th data-i18n="jt_desk">Desk</th><th data-i18n="jt_data">Data from</th><th data-i18n="jt_item">Item</th><th data-i18n="jt_answers">Owner's answers</th></tr></thead>
+              <tbody>
+                <tr><td data-i18n="sys_p1">Sandline Taxi</td><td data-i18n="jt_d1">staff page</td><td dir="ltr">ST-1042</td><td data-i18n="jt_r1">a gym card · initials MS · red lining</td></tr>
+                <tr><td data-i18n="sys_p2">Creekline Metro</td><td data-i18n="jt_d2">Excel sheet</td><td dir="ltr">CM-2207</td><td data-i18n="jt_r2">a student card · a football club logo · grey lining</td></tr>
+                <tr><td data-i18n="sys_p3">Oasis Mall</td><td data-i18n="jt_d3">DemoVendor</td><td dir="ltr">OM-50112</td><td data-i18n="jt_r3">a cinema ticket · a broken zip · blue inside</td></tr>
+              </tbody>
+            </table></div>
+            <div class="lockout" role="img" aria-label="Three wrong tries on ST-1043: no match, no match, locked" data-i18n-aria="lockout_label">
+              <span class="ui-tag ui-tag--no" data-i18n="ui_nomatch">no match</span><span class="ui-tag ui-tag--no" data-i18n="ui_nomatch">no match</span><span class="ui-tag ui-tag--no" data-i18n="ui_locked">locked, staff alerted</span>
+            </div>
+            <p data-i18n="judge_scam">In a new chat, type: "I lost a black phone yesterday in a taxi." Then answer the phone ST-1043's questions with wrong guesses three times. You get "no match", "no match", then "locked", and the desk's staff get an alert. The desk never says which answer was wrong.</p>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h" data-i18n="close_h2">Report a lost item in one message</h2>
+        <p data-i18n="close_p">Each desk is asked only after you allow it, and the details that prove it's yours stay on that desk's server.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="#report"><span data-i18n="cta">Report a lost item</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-6 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="dots" aria-hidden="true"></span><span data-i18n="brand">Lost and Found Network</span></a>
+          <p class="footer__lede" data-i18n="footer_lede">An open search across lost and found desks, built on the Worldwide Agentic Web spec. The agents run in your browser.</p>
+        </div>
+        <div class="span-2 footer__col"><h3 data-i18n="nav_desks">Desks</h3><ul id="footer-desks"></ul></div>
+        <div class="span-2 footer__col"><h3 data-i18n="f_project">Project</h3><ul>
+          <li><a href="#network" data-i18n="nav_network">Network</a></li>
+          <li><a href="#security" data-i18n="nav_safety">Safety</a></li>
+          <li><a href="#judges" data-i18n="nav_judges">Judges</a></li>
+        </ul></div>
+        <div class="span-2 footer__col"><h3 data-i18n="f_source">Source</h3><ul>
+          <li><a href="https://github.com/kagefire67/lost-and-found-network" data-i18n="f_code">Code on GitHub</a></li>
+          <li><a href="https://github.com/cognizant-ai-labs/agentic-web" data-i18n="f_spec">The spec</a></li>
+        </ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 <span data-i18n="brand">Lost and Found Network</span> &nbsp; <span data-i18n="f_legal">Demo with fictional organisations. Open source (MIT).</span></span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
 </body>
 </html>

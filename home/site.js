@@ -52,6 +52,9 @@ export class AssistantMount {
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
       AssistantMount.engine = booted.engine;
+      // The runtime opens its settings panel when no key is saved. Keep the page calm: the panel
+      // starts closed, and the status line says where to open it.
+      document.querySelector("#agent-app details.ns-settings")?.removeAttribute("open");
       // This page's own dialog for create_claim; the runtime's dialog for anything else.
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;

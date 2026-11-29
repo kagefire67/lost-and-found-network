@@ -53,15 +53,15 @@ test("demo answers are in no agent network file, manifest, desk page or get_desk
   }
 });
 
-test("on the home page, demo answers appear only inside the judge panel, labelled as demo", () => {
+test("on the home page, demo answers appear only in the judges section, labelled as demo", () => {
   const html = read("home/index.html");
-  const start = html.indexOf('<details class="judge-panel">');
-  const end = html.indexOf("</details>", start);
+  const start = html.indexOf('<section class="section" id="judges"');
+  const end = html.indexOf("</section>", start);
   assert.ok(start > 0 && end > start);
   const outside = (html.slice(0, start) + html.slice(end)).toLowerCase();
   for (const answer of ["gym card", "student card", "cinema ticket", "broken zip", "football club"]) {
-    assert.ok(html.slice(start, end).toLowerCase().includes(answer), `${answer} missing from the panel`);
-    assert.ok(!outside.includes(answer), `${answer} appears outside the judge panel`);
+    assert.ok(html.slice(start, end).toLowerCase().includes(answer), `${answer} missing from the judges section`);
+    assert.ok(!outside.includes(answer), `${answer} appears outside the judges section`);
   }
   assert.match(html.slice(start, end), /Demo items only\. Real desks never publish answers\./);
   const ar = JSON.parse(read("home/home-strings.json")).ar;

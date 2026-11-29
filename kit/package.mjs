@@ -224,7 +224,8 @@ async function packageHome(url, desks, publisherFunded) {
   const outDir = path.join(DIST, "home");
   const pub = path.join(outDir, "public");
   await cleanSite(outDir);
-  await cp(path.join(ROOT, "home"), pub, { recursive: true });
+  // The design kit's working folder (.taste-skill: checker shots, history) is never published.
+  await cp(path.join(ROOT, "home"), pub, { recursive: true, filter: (src) => !src.split(path.sep).includes(".taste-skill") });
   const origins = desks.map((d) => [d.localOrigin, d.hostedOrigin]);
   for (const file of ["desks.js", "lost_and_found.hocon", "agent-manifest.json"]) {
     const p = path.join(pub, file);

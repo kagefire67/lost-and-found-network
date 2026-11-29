@@ -5,26 +5,66 @@ import { Desks } from "./desks.js";
 
 export class App {
   /**
+   * A small picture of where a desk's items live: its staff form, its spreadsheet, or the
+   * vendor API call. Drawn with DOM text, labelled for screen readers.
+   *
+   * :param adapter: "builtin", "csv" or "mock-vendor".
+   * :return: The element.
+   */
+  static sourcePicture(adapter) {
+    const box = document.createElement("div");
+    box.className = `src-ui src-ui--${adapter}`;
+    box.setAttribute("role", "img");
+    const key = { builtin: "src_ui_builtin", csv: "src_ui_csv", "mock-vendor": "src_ui_vendor" }[adapter];
+    box.dataset.i18nAria = key;
+    box.setAttribute("aria-label", { builtin: "A staff page form: category, colour, found on", csv: "A spreadsheet of found items", "mock-vendor": "A vendor API call returning items" }[adapter]);
+    const add = (cls, text) => { const s = document.createElement("span"); s.className = cls; s.textContent = text; box.append(s); };
+    if (adapter === "builtin") {
+      for (const [k, v] of [["Category", "keys"], ["Colour", "silver"], ["Found on", "28 Nov"]]) { add("src-ui__k", k); add("src-ui__v", v); }
+    } else if (adapter === "csv") {
+      for (const c of ["id", "category", "colour", "CM-2207", "wallet", "black", "CM-2210", "umbrella", "red"]) add("src-ui__cell", c);
+    } else {
+      add("src-ui__line", "GET /api/v1/items  200");
+      add("src-ui__line", '{ "ref": "OM-50112",');
+      add("src-ui__line", '  "item_type": "Wallet" }');
+    }
+    return box;
+  }
+
+  /**
    * Fill the desk list and the date on the page.
    */
   static render() {
     const list = document.querySelector("#desk-list");
+    const footer = document.querySelector("#footer-desks");
+    const el = (tag, cls, text, key) => {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text) node.textContent = text;
+      if (key) node.dataset.i18n = key;
+      return node;
+    };
     for (const desk of Desks.LIST) {
-      const item = document.createElement("li");
-      const link = document.createElement("a");
-      link.href = desk.pageUrl;
-      link.textContent = desk.name;
-      const kind = document.createElement("span");
-      kind.className = "desk-kind";
-      kind.textContent = desk.kind;
-      const covers = document.createElement("p");
-      covers.textContent = desk.covers;
-      const source = document.createElement("p");
-      source.className = "desk-source";
-      source.dataset.i18n = `src_${desk.adapter}`;
-      source.textContent = Desks.DATA_SOURCE[desk.adapter].en;
-      item.append(link, " ", kind, covers, source);
-      list.append(item);
+      // An open tile: the desk's name, what it is, what it covers, where its data comes from.
+      // The whole tile is one link, so it lifts on hover like every linked card (motion.css).
+      const item = el("li", "span-4");
+      const card = el("a", "card desk-tile");
+      card.href = desk.pageUrl;
+      const head = el("div", "desk-tile__head");
+      head.append(el("h3", "", desk.name, `desk_${desk.id}`), el("span", "desk-kind", desk.kind, `kind_${desk.id}`));
+      const covers = el("p", "", desk.covers, `covers_${desk.id}`);
+      const source = el("p", "desk-source", Desks.DATA_SOURCE[desk.adapter].en, `src_${desk.adapter}`);
+      const more = el("span", "desk-tile__more", "Open the desk's page", "open_desk");
+      card.append(App.sourcePicture(desk.adapter), head, covers, source, more);
+      item.append(card);
+      list?.append(item);
+      if (footer) {
+        const li = el("li");
+        const a = el("a", "", desk.name, `desk_${desk.id}`);
+        a.href = desk.pageUrl;
+        li.append(a);
+        footer.append(li);
+      }
     }
     document.querySelector("#today").textContent = Desks.today().label;
     // Let the language switch translate the labels added here.
