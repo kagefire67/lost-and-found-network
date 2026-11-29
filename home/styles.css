@@ -247,3 +247,11 @@ main > :is(section, .section):not(.hero) > :is(.wrap, .container), footer.closin
 }
 #agent-app #ns-input:focus { border-color: var(--p-accent); outline: 2px solid color-mix(in oklab, var(--p-accent) 50%, transparent); outline-offset: 1px; }
 #agent-app #ns-input::placeholder { color: var(--p-muted); opacity: 1; }
+
+/* Smaller gaps between sections. */
+:root { --padt: 64px; --padb: 24px; }
+@media (max-width: 639px) { :root { --padt: 64px; --padb: 24px; } }
+
+/* AI model settings: a little space under the chat box. */
+#agent-app details.ns-settings { margin-top: 48px !important; padding-top: var(--s-4); border-top: 1px solid var(--line) !important; }
+#agent-app details.ns-settings > summary { font-size: 16px; font-weight: 500; }
