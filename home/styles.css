@@ -230,3 +230,20 @@ body > dialog button { margin-inline-end: var(--s-2); }
   .hits__src { display: none; }
   .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
 }
+
+/* ---------------------------------------------------------------- fit sections to their content
+   Sections grow with what they hold (the open AI settings panel no longer runs over the next
+   section) and stop where their content ends, so there is no big empty space. */
+main > :is(section, .section):not(.hero), footer.closing {
+  height: auto !important; min-height: 0 !important;
+}
+main > :is(section, .section):not(.hero) > :is(.wrap, .container), footer.closing > .wrap { height: auto !important; }
+
+/* The chat's text box: a lighter field with a clear border, so it is easy to see. */
+#agent-app #ns-input, #agent-app .ns-settings-body input, #agent-app .ns-settings-body select, #agent-app .ns-settings-body textarea {
+  background: var(--p-surface); color: var(--p-ink);
+  border: 1px solid color-mix(in oklab, var(--p-ink) 40%, transparent); border-radius: var(--r-sm);
+  padding-inline: var(--s-3);
+}
+#agent-app #ns-input:focus { border-color: var(--p-accent); outline: 2px solid color-mix(in oklab, var(--p-accent) 50%, transparent); outline-offset: 1px; }
+#agent-app #ns-input::placeholder { color: var(--p-muted); opacity: 1; }
