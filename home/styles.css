@@ -255,3 +255,12 @@ main > :is(section, .section):not(.hero) > :is(.wrap, .container), footer.closin
 /* AI model settings: a little space under the chat box. */
 #agent-app details.ns-settings { margin-top: 48px !important; padding-top: var(--s-4); border-top: 1px solid var(--line) !important; }
 #agent-app details.ns-settings > summary { font-size: 16px; font-weight: 500; }
+
+/* The chat reads as one window: messages and the text box share one framed panel. */
+#agent-app .ns-chat {
+  background: var(--p-surface) !important; border: 1px solid color-mix(in oklab, var(--p-ink) 22%, transparent) !important;
+  border-radius: var(--r-md) !important; overflow: hidden;
+}
+#agent-app .ns-msgs { padding: var(--s-4) !important; }
+#agent-app .ns-inputbar { padding: var(--s-3) !important; border-top: 1px solid var(--line); background: var(--p-bg); }
+#agent-app #ns-input { background: var(--p-surface); border-color: color-mix(in oklab, var(--p-ink) 55%, transparent); }
