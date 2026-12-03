@@ -54,12 +54,15 @@ cannot be prompt-injected.
   deny-by-default: only one harmless field, `visitor_language`, may travel to a desk.
 - **The Lost and Found Desk Kit.** One `desk.config.json` builds a whole desk: a
   bilingual desk page, a staff page to log found items in about 30 seconds and redeem
-  codes, the agent network and the manifest. A CSV adapter loads existing lists. Our two
-  demo desks are just two configs.
+  codes, the agent network and the manifest. Adapters let a desk keep the system it
+  already has. Our three demo desks are three configs, each on a different adapter:
+  Sandline Taxi had no system and uses our staff page, Creekline Metro keeps an Excel
+  sheet (CSV adapter), and Oasis Mall runs vendor software, read server-to-server over
+  its API (DemoVendor adapter).
 - **Free for judges.** The home site pays for model calls through a small proxy with a
   fixed model, reply caps, and per-visitor and daily limits.
 - **Tested.** Unit tests cover the security rules. A browser test runs the full flow
-  across three origins (search, match, claim, scammer lockout, staff redemption) and
+  across separate origins (search, match, claim, scammer lockout, staff redemption) and
   proves no hidden answer or personal detail leaks. A conformance demo triggers each
   spec safeguard: declined origin, policy-denied origin, invalid network, cycle,
   over-budget, foreign router and private context.
@@ -85,4 +88,4 @@ server-side, and a public directory of desks.
 [1] https://www.mediaoffice.ae/en/news/2026/january/19-01/rta-handles-over-104000-lost-property-reports-in-taxis-during-2025
 [2] https://www.khaleejtimes.com/uae/dubai-police-lost-and-found-home-delivery-service-uae
 
-Demo organisations (Sandline Taxi, Creekline Metro) and all items are fictional.
+Demo organisations (Sandline Taxi, Creekline Metro, Oasis Mall, DemoVendor) and all items are fictional.
