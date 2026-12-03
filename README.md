@@ -13,6 +13,50 @@ Lost and found software already exists, but each system is an island that can't 
 others. I'm not replacing them. This is an open layer that connects them, and nobody has
 to give up their data.
 
+<!-- Live demo link goes here once the site is hosted: **Live demo:** https://... -->
+
+![The home page: describe what you lost once, and the assistant asks every desk](docs/screenshots/home.png)
+
+## Who it's for
+
+- **Someone who lost something.** They describe it once, in English or Arabic, and the
+  assistant asks the taxi company, the metro and the mall for them. To claim an item,
+  they answer questions only the owner would know.
+- **The person running a lost and found desk.** They log a found item in about 30
+  seconds, on a simple staff page, or keep the spreadsheet or software they already
+  use. Nobody can claim an item just by reading a list.
+
+## Judge tour (2 minutes)
+
+1. Open the live site (link above). The site pays for the AI, so you need no key.
+2. In the chat, type: `I lost a black wallet in a taxi two days ago`
+3. Click **Allow** on each card. Three desks answer with item numbers and questions,
+   never with what the items look like.
+4. Answer the questions for **ST-1042** with the sheet below. You get a private form
+   for your name and phone (the AI never sees it), then a one-time claim code.
+5. Try being a scammer: answer **ST-1043** wrongly three times. The item locks.
+
+| Claim form (the AI never sees it) | Your claim code |
+|---|---|
+| ![Claim dialog](docs/screenshots/claim-dialog.png) | ![Claim code](docs/screenshots/claim-code.png) |
+
+### Demo answer sheet
+
+These fake items exist so testers can try both paths. Found dates move with today's
+date, so say you lost it two or three days ago.
+
+| Desk | Item | Search for | Owner's answers (any 2 of 3) |
+|---|---|---|---|
+| Sandline Taxi | ST-1042 | black wallet | a **gym card** (or library card) · **initials MS** engraved · **red** lining |
+| Sandline Taxi | ST-1043 | black phone | **cat** wallpaper · **falcon** sticker · **green** case |
+| Creekline Metro | CM-2207 | black wallet | a **student card** · a **football club logo** · **grey** lining |
+| Oasis Mall | OM-50112 | black wallet | a **cinema ticket** · a **broken zip** · **blue** inside |
+
+The scammer path: answer ST-1043's questions wrongly three times. The item locks, and
+the alert appears on the Sandline staff page. Demo items reset themselves an hour after
+being claimed or locked (`demoResetMinutes`), so the next tester can try again. Items
+staff log never reset.
+
 ## The problem
 
 When you lose something, you have to contact every organisation separately. Each one runs
@@ -67,6 +111,14 @@ Desk servers (same origin as their desk site; private)
    in a dialog the AI never sees, and gets a **one-time claim code** to show with photo
    ID.
 
+## Screenshots
+
+| One search across three systems | What keeps an item with its owner |
+|---|---|
+| ![Network diagram](docs/screenshots/network.png) | ![Safety cards](docs/screenshots/safety.png) |
+| **The three demo desks** | **A desk's staff page** |
+| ![Desk tiles](docs/screenshots/desks.png) | ![Staff page](docs/screenshots/staff-page.png) |
+
 ## The security design
 
 | Threat | What stops it |
@@ -114,23 +166,6 @@ OpenRouter**). The hosted site pays for judges' model calls, so there they need 
 
 Each desk server prints a **staff password** when it starts. Use it on
 <http://localhost:8081/staff.html>.
-
-### Demo answer sheet
-
-These fake items exist so testers can try both paths. Found dates move with today's
-date, so say you lost it two or three days ago.
-
-| Desk | Item | Search for | Owner's answers (any 2 of 3) |
-|---|---|---|---|
-| Sandline Taxi | ST-1042 | black wallet | a **gym card** (or library card) · **initials MS** engraved · **red** lining |
-| Sandline Taxi | ST-1043 | black phone | **cat** wallpaper · **falcon** sticker · **green** case |
-| Creekline Metro | CM-2207 | black wallet | a **student card** · a **football club logo** · **grey** lining |
-| Oasis Mall | OM-50112 | black wallet | a **cinema ticket** · a **broken zip** · **blue** inside |
-
-The scammer path: answer ST-1043's questions wrongly three times. The item locks, and
-the alert appears on the Sandline staff page. Demo items reset themselves an hour after
-being claimed or locked (`demoResetMinutes`), so the next tester can try again. Items
-staff log never reset.
 
 Real desks never keep answers in a repository. Staff log items on the staff page (or
 import a CSV), and the server stores only hashes.
