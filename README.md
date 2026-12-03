@@ -1,24 +1,26 @@
 # Lost and Found Network
 
-**One lost-item report checks every lost and found desk at once, and the secret details
-that prove ownership never leave each organisation's server.**
+Lose something in a city and you have to ask every place one by one: the taxi company,
+the metro, the mall. This project lets you describe it once, and an assistant asks every
+lost and found desk for you. The private details that prove an item is yours stay on
+each desk's own server.
 
 An entry for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/),
 built on the [Worldwide Agentic Web MVP spec](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md)
-(Profile 0.3). Every organisation and item in this repository is **fictional demo data**.
+(Profile 0.3). Every organisation and item in this repository is fictional demo data.
 
-**Lost and found is a world of islands. We connect them without anyone giving up their
-data.** Lost and found software already exists, but each system is an island that can't
-see the others. We don't replace them: we are the open layer that connects them.
+Lost and found software already exists, but each system is an island that can't see the
+others. I'm not replacing them. This is an open layer that connects them, and nobody has
+to give up their data.
 
 ## The problem
 
-When you lose something in a city, you have to contact every organisation separately:
-the taxi company, the metro, the mall, the airport, the police. Each runs its own system,
-and most small places use a notebook. In Dubai alone, the roads authority handled
+When you lose something, you have to contact every organisation separately. Each one runs
+its own system, and a lot of small places still use a notebook. In Dubai alone, the roads
+authority handled
 [104,162 lost-property reports in taxis in 2025](https://www.mediaoffice.ae/en/news/2026/january/19-01/rta-handles-over-104000-lost-property-reports-in-taxis-during-2025),
 and Dubai Police [processed 868,110 found items and returned 171,490](https://www.khaleejtimes.com/uae/dubai-police-lost-and-found-home-delivery-service-uae).
-Every city has the same problem. Dubai is our worked example.
+Every city has this problem. Dubai is my worked example.
 
 ## Why agents?
 
@@ -164,7 +166,7 @@ The two e2e commands need Playwright, which is not a project dependency:
 
 ## The Lost and Found Desk Kit
 
-Any organisation can run its own desk. We never touch anyone's database.
+Any organisation can run its own desk. The network never touches anyone's database.
 
 - **One config file.** `orgs/<desk>/desk.config.json` holds the name in English and
   Arabic, what the desk covers, colours, attempt limits and claim-code expiry.
@@ -238,7 +240,7 @@ which the tests check for every adapter:
 - **Fail closed.** If your system is down, return the last good list or nothing. Never
   make items up.
 
-`MockVendorSource` is a complete example: it maps DemoVendor's own field names to ours
+`MockVendorSource` is a complete example: it maps DemoVendor's own field names to the network's
 with a `questionMap` in the config, refreshes every 60 seconds, and keeps the last good
 list if DemoVendor goes down.
 
