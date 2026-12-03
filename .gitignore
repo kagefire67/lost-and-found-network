@@ -13,3 +13,6 @@ conformance-output/
 .claude/skills/
 .agents/
 .taste-skill/
+
+# Private drafts (Devpost text, video script) stay off GitHub
+submission/

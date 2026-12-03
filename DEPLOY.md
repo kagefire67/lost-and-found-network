@@ -8,7 +8,7 @@ needs. Each project is a folder that `npm run package` makes in `dist/`.
 
 Commands are for **Windows PowerShell**. Type `npm.cmd` and `npx.cmd`, not `npm` and
 `npx`, unless you changed PowerShell's script policy. Run everything from the repository
-folder, for example `C:\Users\asus\lost-and-found-network`.
+folder, for example `C:\Users\you\lost-and-found-network`.
 
 Never put a secret in a file in this repository. Secrets go only into Vercel's dashboard
 (Project, then Settings, then Environment Variables).
