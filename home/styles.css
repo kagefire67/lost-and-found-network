@@ -130,8 +130,6 @@ body > dialog button { margin-inline-end: var(--s-2); }
 /* ---------------------------------------------------------------- network */
 .split { align-items: start; }
 .split__text h2 { margin-top: 0; }
-.facts { list-style: none; margin: var(--s-6) 0 0; padding: 0; display: grid; gap: var(--s-3); }
-.facts li { line-height: 1.6; padding-top: var(--s-3); border-top: 1px solid var(--line); }
 .system { margin: 0; padding: var(--s-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
 .system h3 { margin: 0 0 var(--s-4); font-size: var(--t-card); }
 .sys-diagram { display: block; }
@@ -228,7 +226,6 @@ body > dialog button { margin-inline-end: var(--s-2); }
   .sys-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
   .sys-place span { display: none; }
   .sys-place, .sys-adapter, .sys-kit, .sys-search { padding: var(--s-2); font-size: var(--t-small); }
-  .facts { display: none; }
   /* On a phone the main action sits in the menu sheet and in the hero, as the kit does with an action bar. */
   .nav:not(.is-open) .nav__actions { display: none; }
   .nav:not(.is-open) .nav__toggle { margin-left: auto; }
@@ -279,3 +276,10 @@ main > :is(section, .section):not(.hero) > :is(.wrap, .container), footer.closin
 #agent-app .ns-msgs { padding: var(--s-4) !important; }
 #agent-app .ns-inputbar { padding: var(--s-3) !important; border-top: 1px solid var(--line); background: var(--p-bg); }
 #agent-app #ns-input { background: var(--p-surface); border-color: color-mix(in oklab, var(--p-ink) 55%, transparent); }
+
+/* Narrow windows (tablets, a half-width laptop window): the steps and the answer sheet
+   stack, so the answers column never squeezes to one word per line. */
+@media (max-width: 1023px) {
+  .judge-grid > [class*="span-"] { grid-column: 1 / -1; }
+  .judge-grid > .span-5 { margin-top: var(--s-6); }
+}

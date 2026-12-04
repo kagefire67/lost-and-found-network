@@ -65,5 +65,5 @@ test("on the home page, demo answers appear only in the judges section, labelled
   }
   assert.match(html.slice(start, end), /Demo items only\. Real desks never publish answers\./);
   const ar = JSON.parse(read("home/home-strings.json")).ar;
-  assert.ok(ar.judge_warning && ar.judge_title && ar.sys_note, "Arabic strings for the new boxes");
+  assert.ok(ar.judge_warning && ar.judge_title && ar.sys_title, "Arabic strings for the new boxes");
 });

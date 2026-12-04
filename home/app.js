@@ -1,4 +1,4 @@
-// The home page's own script: renders the desk list and today's date.
+// The home page's own script: renders the desk list.
 // It reads the same Desks data the agents read, so the page and the assistant agree.
 // The page keeps working if the assistant fails to load.
 import { Desks } from "./desks.js";
@@ -32,7 +32,7 @@ export class App {
   }
 
   /**
-   * Fill the desk list and the date on the page.
+   * Fill the desk list on the page.
    */
   static render() {
     const list = document.querySelector("#desk-list");
@@ -66,7 +66,6 @@ export class App {
         footer.append(li);
       }
     }
-    document.querySelector("#today").textContent = Desks.today().label;
     // Let the language switch translate the labels added here.
     document.dispatchEvent(new CustomEvent("page-strings-changed"));
   }
