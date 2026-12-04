@@ -50,3 +50,36 @@ document.querySelector("#lang-toggle")?.addEventListener("click", () => {
   try { localStorage.setItem(STORAGE_KEY, lang); } catch { /* storage blocked */ }
   apply(strings, lang);
 });
+
+// Copy buttons in the judge panel: copy the prompt exactly, so a typo can't change which
+// items show up. The label says "Copied" for two seconds, in the page's language.
+for (const button of document.querySelectorAll(".copy-btn[data-copy]")) {
+  button.addEventListener("click", async () => {
+    const text = document.getElementById(button.dataset.copy)?.textContent.trim() || "";
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch {
+      // No clipboard permission (for example plain http on another host): select the text instead.
+      const range = document.createRange();
+      range.selectNodeContents(document.getElementById(button.dataset.copy));
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      copied = document.execCommand?.("copy") === true;
+    }
+    if (!copied) return;
+    const dict = strings[lang] || strings.en;
+    button.textContent = dict.judge_copied || "Copied";
+    clearTimeout(button.resetTimer);
+    button.resetTimer = setTimeout(() => { button.textContent = dict.judge_copy || "Copy"; }, 2000);
+  });
+}
+
+// "Go to the chat": scroll to the assistant and put the cursor in its text box.
+for (const link of document.querySelectorAll("a.go-chat")) {
+  link.addEventListener("click", () => {
+    setTimeout(() => document.querySelector("#ns-input")?.focus({ preventScroll: true }), 400);
+  });
+}

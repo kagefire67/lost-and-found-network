@@ -189,12 +189,27 @@ body > dialog button { margin-inline-end: var(--s-2); }
 .judge-panel { margin-top: var(--s-5); }
 .judge-panel summary { cursor: pointer; font-size: var(--t-card); font-weight: 500; min-height: 44px; display: flex; align-items: center; }
 .judge-grid { margin-top: var(--s-4); }
-.judge-steps { margin: 0; padding: 0; list-style-position: inside; display: grid; gap: var(--s-3); line-height: 1.6; }
+.judge-steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: var(--s-5); line-height: 1.6; }
+/* Numbered steps: a round number before each, so a judge sees how long the tour is. */
+.judge-steps > li { counter-increment: step; position: relative; padding-inline-start: 44px; }
+.judge-steps > li::before {
+  content: counter(step); position: absolute; inset-inline-start: 0; top: 0;
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--p-action); color: var(--p-action-ink); font-weight: 600; font-size: 15px;
+}
+.prompt-box { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-3) 0 var(--s-2); padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-md); }
+.prompt-box code { flex: 1; min-width: 0; background: none; padding: 0; font-size: 15px; line-height: 1.5; white-space: normal; }
+.copy-btn { flex: none; min-height: 40px; padding: 0 var(--s-4); border: 0; border-radius: var(--r-btn); background: var(--p-action); color: var(--p-action-ink); font: 500 15px var(--font-text); cursor: pointer; }
+.copy-btn:active { transform: translateY(1px); }
+.go-chat { display: inline-block; font-weight: 500; color: var(--p-accent); }
+.judge-steps .lockout { margin: var(--s-3) 0; }
 .judge-steps code { padding: 2px var(--s-2); background: var(--surface); border-radius: var(--r-sm); }
 .table-wrap { overflow-x: auto; }
 .judge-table { border-collapse: collapse; width: 100%; font-size: var(--t-small); }
 .judge-table th, .judge-table td { text-align: start; padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--line); vertical-align: top; }
 .judge-table th { color: var(--muted); font-weight: 500; }
+.judge-table td[dir="ltr"] { white-space: nowrap; }
+.judge-panel h3.sheet-title { margin: 0 0 var(--s-3); }
 .judge-panel h3 { margin: var(--s-5) 0 var(--s-2); font-size: var(--t-card); }
 .judge-panel p { margin: 0 0 var(--s-2); line-height: 1.6; }
 

@@ -254,15 +254,28 @@
       <details class="judge-panel" open>
         <summary data-i18n="judge_title">Try it as a judge</summary>
         <div class="grid judge-grid">
-          <div class="span-5">
+          <div class="span-6">
             <ol class="judge-steps">
-              <li><span data-i18n="judge_1">Type in the chat below:</span> <code dir="ltr">I lost a black wallet two days ago. I took the metro to the mall, then a taxi home.</code></li>
-              <li data-i18n="judge_2">Click Allow on each card. All three places answer, each from its own system, with item numbers and questions only.</li>
-              <li data-i18n="judge_3">Pick one wallet and answer its questions with the owner's answers below (any 2 of 3). The desk says "match".</li>
-              <li data-i18n="judge_4">Say "claim it". Type a name and phone in the dialog: they go only to that one desk, never to the AI. You get a one-time claim code.</li>
+              <li>
+                <span data-i18n="judge_1">Paste this into the chat:</span>
+                <div class="prompt-box"><code dir="ltr" id="judge-prompt-1">I lost a black wallet two days ago. I took the metro to the mall, then a taxi home.</code><button type="button" class="copy-btn" data-copy="judge-prompt-1" data-i18n="judge_copy">Copy</button></div>
+                <a class="go-chat" href="#assistant" data-i18n="judge_go">Go to the chat ↑</a>
+              </li>
+              <li data-i18n="judge_2">Click Allow on each card. Three desks answer with item numbers and questions, never descriptions.</li>
+              <li data-i18n="judge_3">Pick a wallet and answer with the sheet. The desk says match.</li>
+              <li data-i18n="judge_4">Say "claim it". Your name and phone go only to that desk, never to the AI. You get a one-time claim code.</li>
+              <li>
+                <span data-i18n="judge_5">Be a scammer: in a new chat, type</span>
+                <div class="prompt-box"><code dir="ltr" id="judge-prompt-2">I lost a black phone two days ago in a taxi</code><button type="button" class="copy-btn" data-copy="judge-prompt-2" data-i18n="judge_copy">Copy</button></div>
+                <span data-i18n="judge_5b">then answer wrong three times. The item locks and staff are alerted.</span>
+                <div class="lockout" role="img" aria-label="Three wrong tries on ST-1043: no match, no match, locked" data-i18n-aria="lockout_label">
+                  <span class="ui-tag ui-tag--no" data-i18n="ui_nomatch">no match</span><span class="ui-tag ui-tag--no" data-i18n="ui_nomatch">no match</span><span class="ui-tag ui-tag--no" data-i18n="ui_locked">locked, staff alerted</span>
+                </div>
+              </li>
             </ol>
           </div>
-          <div class="span-6 start-7">
+          <div class="span-5 start-8">
+            <h3 class="sheet-title" data-i18n="jt_title">Answer sheet</h3>
             <div class="table-wrap"><table class="judge-table">
               <thead><tr><th data-i18n="jt_desk">Desk</th><th data-i18n="jt_data">Data from</th><th data-i18n="jt_item">Item</th><th data-i18n="jt_answers">Owner's answers</th></tr></thead>
               <tbody>
@@ -271,10 +284,6 @@
                 <tr><td data-i18n="sys_p3">Oasis Mall</td><td data-i18n="jt_d3">DemoVendor</td><td dir="ltr">OM-50112</td><td data-i18n="jt_r3">a cinema ticket · a broken zip · blue inside</td></tr>
               </tbody>
             </table></div>
-            <div class="lockout" role="img" aria-label="Three wrong tries on ST-1043: no match, no match, locked" data-i18n-aria="lockout_label">
-              <span class="ui-tag ui-tag--no" data-i18n="ui_nomatch">no match</span><span class="ui-tag ui-tag--no" data-i18n="ui_nomatch">no match</span><span class="ui-tag ui-tag--no" data-i18n="ui_locked">locked, staff alerted</span>
-            </div>
-            <p data-i18n="judge_scam">In a new chat, type: "I lost a black phone two days ago in a taxi." Then answer the phone ST-1043's questions with wrong guesses three times. You get "no match", "no match", then "locked", and the desk's staff get an alert. The desk never says which answer was wrong.</p>
           </div>
         </div>
       </details>
