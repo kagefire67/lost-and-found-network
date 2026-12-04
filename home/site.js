@@ -45,6 +45,13 @@ export class AssistantMount {
   static async start() {
     // The runtime loads the manifest and network from this folder.
     const siteBase = new URL("./", import.meta.url).href;
+    // The developer trace is only for ?dev=1. Forget a choice saved in this browser earlier,
+    // so a visitor never lands on the agent graph and execution log.
+    if (new URLSearchParams(location.search).get("dev") === "1") {
+      document.querySelector("#agent-app")?.setAttribute("data-show-dev", "");
+    } else {
+      try { localStorage.removeItem("nsweb-dev"); } catch {}
+    }
     try {
       const { boot } = await import("./runtime/index.js");
       const booted = await boot("#agent-app", {

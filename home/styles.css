@@ -67,7 +67,7 @@ html[dir="rtl"] .nav .nav__actions, html[dir="rtl"] .nav .nav__toggle { margin-l
 }
 .assistant-panels { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: var(--s-4); margin-top: var(--s-3); }
 .assistant-aside { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
-#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 380px; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 480px; }
 #agent-app .ns-aname { white-space: normal; overflow: visible; text-overflow: clip; }
 #agent-app h3 { font-size: var(--t-card); text-transform: none; letter-spacing: 0; }
 /* The runtime's buttons take the page's one primary button: the action colour, its ink, 44px. */
@@ -389,3 +389,7 @@ html[data-buttons] .ground-inverse .btn--primary:hover { background: #f0d9c6; }
 footer.closing .btn--wide { width: auto; min-height: 52px; padding: 0 28px; font-size: 13px; }
 /* The visitor's own chat messages: a soft warm grey, as in the hero window. */
 #agent-app { --ns-user-bg: #ebe5de; --ns-user-fg: #1b1b1b; }
+
+/* Visitors see a simple chat. The developer trace (agent graph, execution log), its toggle,
+   the model badge and the host name stay hidden unless the page is opened with ?dev=1. */
+#agent-app:not([data-show-dev]) :is(.ns-devtoggle, .ns-llmbadge, .ns-breadcrumb) { display: none !important; }
