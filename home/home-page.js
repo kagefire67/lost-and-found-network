@@ -32,6 +32,20 @@ function apply(strings, lang) {
     el.replaceChildren(before, b, after);
     el.dataset.i18nLang = lang;
   }
+  // data-type-in: the words appear one by one, as if typed (CSS animation, word-in).
+  for (const el of document.querySelectorAll("[data-type-in]")) {
+    if (el.dataset.typedLang === lang) continue;
+    el.dataset.typedLang = lang;
+    const words = (dict[el.dataset.typeIn] || el.textContent).split(/(\s+)/);
+    el.replaceChildren(...words.map((w, i) => {
+      if (/^\s+$/.test(w)) return w;
+      const span = document.createElement("span");
+      span.className = "word";
+      span.style.animationDelay = `${300 + i * 45}ms`;
+      span.textContent = w;
+      return span;
+    }));
+  }
   const toggle = document.querySelector("#lang-toggle");
   if (toggle) {
     toggle.textContent = lang === "ar" ? "English" : "العربية";

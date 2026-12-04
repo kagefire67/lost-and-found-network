@@ -11,13 +11,13 @@
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#1c1c1c">
+<meta name="theme-color" content="#ffffff">
 <!-- <link rel="canonical" href="https://[the hosted home address]/">  (set once the site is hosted) -->
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=JetBrains+Mono:wght@400..500&family=Noto+Sans+Arabic:wght@400..600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&family=Noto+Sans+Arabic:wght@400..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/system.css">
 <link rel="stylesheet" href="assets/ui/cards.css">
 <link rel="stylesheet" href="assets/motion/motion.css">
@@ -25,16 +25,19 @@
 <link rel="stylesheet" href="assets/icons/icon.css">
 <style>
 :root {
-  --p-bg: #1c1c1c; --p-surface: #262626; --p-ink: #f1f1ef; --p-muted: #9a9b96;
-  --p-accent: #8fa68e; --p-accent-ink: #1c1c1c; --p-action: #8fa68e; --p-action-ink: #1c1c1c;
-  --p-inv-bg: #c8c5ba; --p-inv-surface: #bab8ae; --p-inv-ink: #1c1c1c; --p-inv-muted: #454442;
-  --p-inv-accent: #1c1c1c; --p-inv-accent-ink: #c8c5ba; --p-inv-action: #1c1c1c; --p-inv-action-ink: #c8c5ba;
-  --font-display: "Onest", system-ui, sans-serif;
-  --font-text: "Onest", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --display-weight: 400;
-  --display-tracking: -0.035em;
-  --display-tracking-xl: -0.04em;
+  /* Warm paper white, near-black ink, a navy accent, a peach and tan second colour. */
+  --p-bg: #ffffff; --p-surface: #f8f4ef; --p-ink: #1b1b1b; --p-muted: #6b6b6b;
+  --p-accent: #2d4f8f; --p-accent-ink: #ffffff; --p-action: #1b1b1b; --p-action-ink: #ffffff;
+  --p-inv-bg: #1b1b1b; --p-inv-surface: #262421; --p-inv-ink: #f4efe9; --p-inv-muted: #a8a29b;
+  --p-inv-accent: #e2c4aa; --p-inv-accent-ink: #1b1b1b; --p-inv-action: #e2c4aa; --p-inv-action-ink: #1b1b1b;
+  --tan: #e2c4aa; --peach: #e8b89a; --navy: #2d4f8f; --paper: #f8f4ef; --paper-line: #ece4da;
+  --glyph-calm: #ebbd9f; --glyph-live: #2d4f8f;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.04em;
+  --display-tracking-xl: -0.05em;
 }
 </style>
 <link rel="stylesheet" href="styles.css">
@@ -47,6 +50,7 @@
 <script type="module" src="home-page.js"></script>
 <script type="module" src="app.js"></script>
 <script type="module" src="site.js"></script>
+<script type="module" src="glyph-field.js"></script>
 </head>
 <body>
 <!-- Plan (design-taste-frontend). Kind: software (an AI search across lost and found desks).
@@ -78,10 +82,11 @@
 
 <main id="top">
   <!-- HERO: split. The words left; one window of the assistant right, as live HTML. -->
-  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+  <section class="hero hero--split hero--field" data-enter aria-labelledby="hero-h">
+    <div class="field" aria-hidden="true"><canvas data-glyph-field></canvas></div>
     <div class="wrap"><div class="hero-text grid hero__grid">
-      <div class="hero__text span-5">
-        <p class="hero__kicker" data-i18n="hero_kicker">Demo network of 3 fictional desks</p>
+      <div class="hero__text span-6">
+        <p class="hero__kicker tagbox" data-i18n="hero_kicker">Demo network of 3 fictional desks</p>
         <h1 id="hero-h" data-i18n="hero_h1">Lost and found search for every desk</h1>
         <p class="hero__lead" data-i18n="hero_lead">Describe what you lost once. Your assistant asks each taxi, metro and mall desk, and an item is released only to someone who answers its hidden questions.</p>
         <div class="btn-row">
@@ -89,10 +94,12 @@
           <a class="btn btn--secondary" href="#judges" data-i18n="cta_judges">Try the judge demo</a>
         </div>
       </div>
-      <div class="hero__media span-6 start-7 window" role="img" aria-label="The assistant searching three desks for a black wallet" data-i18n-aria="hero_window_label">
+      <div class="hero__stage span-6 start-7">
+      <img class="stage__photo" src="assets/img/photo-hero.webp" alt="" width="1600" height="1100" fetchpriority="high">
+      <div class="hero__media window" role="img" aria-label="The assistant searching three desks for a black wallet" data-i18n-aria="hero_window_label">
         <div class="window__bar"><span class="window__dots" aria-hidden="true"><i></i><i></i><i></i></span><span data-i18n="brand">Lost and Found Network</span></div>
         <div class="window__body">
-          <p class="bubble bubble--me" data-i18n="win_user">Black leather wallet, Tuesday evening. The mall, then a taxi home.</p>
+          <p class="bubble bubble--me" data-type-in="win_user">Black leather wallet, Tuesday evening. The mall, then a taxi home.</p>
           <p class="window__label" data-i18n="win_asked">Asked 3 desks, after you allowed each</p>
           <ul class="hits">
             <li><span class="hits__desk" data-i18n="sys_p1">Sandline Taxi</span><span class="hits__src" data-i18n="jt_d1">staff page</span><code dir="ltr">ST-1042</code></li>
@@ -111,6 +118,7 @@
           <div class="ly-float__title" data-i18n="win_float">Checked on Sandline Taxi's own server</div>
         </div>
       </div>
+      </div>
     </div></div>
   </section>
 
@@ -119,6 +127,7 @@
   <section class="section" id="report" aria-labelledby="assistant-heading">
     <div class="wrap">
       <div class="grid report-head">
+        <p class="eyebrow" data-i18n="eb_report">The assistant</p>
         <h2 id="assistant-heading" class="span-6" data-i18n="report_h2">The lost and found assistant</h2>
         <p class="span-6 start-7" data-i18n="report_lead">Write what you lost, roughly when and where. A desk is asked only after you allow it, and your name never goes to the AI.</p>
       </div>
@@ -143,9 +152,12 @@
 
   <!-- NETWORK: how three places with three systems answer one search. -->
   <section class="section" id="network" aria-labelledby="network-h">
+    <div class="field field--side" aria-hidden="true"><canvas data-glyph-field="sparse"></canvas></div>
+    <div class="field field--side field--end" aria-hidden="true"><canvas data-glyph-field="sparse"></canvas></div>
     <div class="wrap">
       <div class="grid split">
         <div class="span-5 split__text">
+          <p class="eyebrow" data-i18n="eb_network">How it connects</p>
           <h2 id="network-h" data-i18n="net_h2">One search across three systems</h2>
           <p class="t-lead" data-i18n="net_lead">Each place keeps its own records. A small adapter on its own server reads them, so no shared database ever holds anyone's items.</p>
         </div>
@@ -183,6 +195,7 @@
   <section class="section" id="security" aria-labelledby="security-h">
     <div class="wrap">
       <div class="section-head">
+        <p class="eyebrow" data-i18n="eb_security">Safety</p>
         <h2 id="security-h" data-i18n="sec_h2">What keeps a found item with its owner</h2>
       </div>
       <div class="grid features">
@@ -221,15 +234,18 @@
   <!-- MOMENT: word-highlight, one statement in its own section. -->
   <section class="section statement ground-surface" id="adapters" data-moment="word-highlight" aria-label="Adapters" data-i18n-aria="adapters_label">
     <div class="wrap">
-      <p class="t-label" data-i18n="adapters_label">Adapters</p>
+      <p class="eyebrow" data-i18n="adapters_label">Adapters</p>
       <p class="mo-wh__text" data-i18n-html="statement" data-i18n-lang="en">Every place keeps its own system and data. Our adapters translate, so a taxi firm with a staff page, a metro with an Excel sheet and a mall on vendor software all answer <strong>one search</strong>.</p>
     </div>
   </section>
 
   <!-- DESKS: open tiles from desks.js (app.js renders them, with each desk's data source). -->
   <section class="section ground-surface" id="desks" aria-labelledby="desks-h">
+    <div class="field field--side" aria-hidden="true"><canvas data-glyph-field="sparse"></canvas></div>
+    <div class="field field--side field--end" aria-hidden="true"><canvas data-glyph-field="sparse"></canvas></div>
     <div class="wrap">
       <div class="section-head">
+        <p class="eyebrow" data-i18n="eb_desks">The desks</p>
         <h2 id="desks-h" data-i18n="desks">Desks on the network</h2>
         <p><span data-i18n="desks_lead">Three fictional desks, each on its own server and address. A new venue starts one from a single config file.</span></p>
       </div>
@@ -242,6 +258,7 @@
   <section class="section" id="judges" aria-labelledby="judges-h">
     <div class="wrap">
       <div class="section-head">
+        <p class="eyebrow" data-i18n="eb_judges">For judges</p>
         <h2 id="judges-h" data-i18n="judges_h2">Questions and answers for the demo items</h2>
         <p class="judge-warning"><span data-i18n="judge_warning">Demo items only. Real desks never publish answers.</span> <span data-i18n="judge_reset">Demo items reset themselves an hour after they are claimed or locked, so everyone can try them.</span></p>
       </div>
@@ -313,6 +330,7 @@
       </div>
       <div class="footer__legal">
         <span>&copy; 2026 <span data-i18n="brand">Lost and Found Network</span> &nbsp; <span data-i18n="f_legal">Demo with fictional organisations. Open source (MIT).</span></span>
+        <span class="footer__credits" dir="ltr">Photos, blurred and toned, via Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Walking_with_motion_blur_at_Copenhagen_Central_Station_by_Thomas_Leuthard_(14250556323).jpg">Thomas Leuthard</a> (CC BY 2.0), <a href="https://commons.wikimedia.org/wiki/File:Car_Back_Seat.jpg">Perman6647</a> (CC0), <a href="https://commons.wikimedia.org/wiki/File:TokyoMetro-N14-Komagome-station-platform-20171209-155552.jpg">LERK</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:Planet_shopping_mall_interior_22.jpg">MBH</a> (CC BY 4.0).</span>
         <div class="socials"></div>
       </div>
     </div>

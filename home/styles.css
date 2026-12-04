@@ -3,10 +3,10 @@
    assistant, the network diagram, the feature UI pieces, the desk tiles and the judge panel.
    Every size, gap, colour and radius comes from the kit's tokens. */
 
-/* Arabic: Onest has no Arabic letters, so Arabic text uses Noto Sans Arabic. */
+/* Arabic: Geist has no Arabic letters, so Arabic text uses Noto Sans Arabic. */
 html[lang="ar"] {
-  --font-display: "Noto Sans Arabic", "Onest", system-ui, sans-serif;
-  --font-text: "Noto Sans Arabic", "Onest", system-ui, sans-serif;
+  --font-display: "Noto Sans Arabic", "Geist", system-ui, sans-serif;
+  --font-text: "Noto Sans Arabic", "Geist", system-ui, sans-serif;
   --display-tracking: 0; --display-tracking-xl: 0;
 }
 code { font-family: var(--font-mono); font-size: .9em; }
@@ -57,8 +57,8 @@ html[dir="rtl"] .nav .nav__actions, html[dir="rtl"] .nav .nav__toggle { margin-l
   --ns-font: var(--font-text);
   --ns-bg: var(--p-bg);
   --ns-fg: var(--p-ink);
-  --ns-primary: #3f5a40;
-  --ns-accent: #3f5a40;
+  --ns-primary: #1b1b1b;
+  --ns-accent: #2d4f8f;
   --ns-border: color-mix(in oklab, var(--p-ink) 18%, transparent);
   --ns-panelbg: var(--p-bg);
   --ns-msgbg: var(--p-surface);
@@ -156,10 +156,10 @@ body > dialog button { margin-inline-end: var(--s-2); }
 .ui-tag { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
 .ui-tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .ui-tag--ok { color: var(--accent); }
-.ui-tag--no { color: #e3a698; }
+.ui-tag--no { color: #b3412f; }
 .ui-code { font-size: var(--t-card); letter-spacing: .08em; color: var(--accent); }
 .tries { display: inline-flex; gap: 6px; }
-.tries i { width: 12px; height: 12px; border-radius: 50%; background: #d08b7c; display: block; }
+.tries i { width: 12px; height: 12px; border-radius: 50%; background: #b3412f; display: block; }
 
 /* ---------------------------------------------------------------- desks */
 .desk-tiles { list-style: none; margin: 0; padding: 0; row-gap: var(--gutter); }
@@ -183,7 +183,7 @@ body > dialog button { margin-inline-end: var(--s-2); }
 /* ---------------------------------------------------------------- judges */
 .lockout { display: flex; flex-wrap: wrap; gap: var(--s-4); margin: var(--s-5) 0 var(--s-3); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md); font-size: var(--t-small); }
 .judge-warning { margin: 0; color: var(--ink); }
-.judge-warning > span:first-child { font-weight: 500; color: #ecc96a; }
+.judge-warning > span:first-child { font-weight: 500; color: #9a4a1c; }
 .judge-panel { margin-top: var(--s-5); }
 .judge-panel summary { cursor: pointer; font-size: var(--t-card); font-weight: 500; min-height: 44px; display: flex; align-items: center; }
 .judge-grid { margin-top: var(--s-4); }
@@ -283,3 +283,109 @@ main > :is(section, .section):not(.hero) > :is(.wrap, .container), footer.closin
   .judge-grid > [class*="span-"] { grid-column: 1 / -1; }
   .judge-grid > .span-5 { margin-top: var(--s-6); }
 }
+
+/* ================================================================ light editorial look
+   Warm paper white, big tight headlines, small uppercase labels, square black buttons with a
+   typing caret, a live dash field (glyph-field.js) and misty photographs behind product cards. */
+body { background: var(--p-bg); color: var(--p-ink); }
+h1, h2 { font-weight: 500; }
+h2 { letter-spacing: -0.035em; }
+
+/* Small uppercase label over a section's heading. */
+.eyebrow { margin: 0 0 var(--s-4); font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--p-muted); }
+.grid > .eyebrow { grid-column: 1 / -1; }
+/* A boxed tag, as on the hero. */
+.tagbox { display: inline-block; margin: 0 0 var(--s-5); padding: 6px 10px; font-size: 14px; color: var(--p-ink); background: var(--p-bg); border: 1px solid var(--paper-line); border-radius: 4px; }
+
+/* Buttons: square, uppercase, black; the primary one ends in a blinking caret. */
+html[data-buttons] .btn {
+  min-height: 44px; padding: 0 18px; border-radius: 4px; border: 0;
+  font: 600 12px/1 var(--font-text); letter-spacing: .05em; text-transform: uppercase;
+}
+html[data-buttons] .btn--primary { background: var(--p-ink); color: #fff; }
+html[data-buttons] .btn--primary:hover { background: #000; }
+html[data-buttons] .btn--secondary { background: var(--tan); color: var(--p-ink); box-shadow: none; }
+html[data-buttons] .btn--secondary:hover { background: color-mix(in oklab, var(--tan) 85%, var(--p-ink)); }
+html[data-buttons] .btn .m-arrow { display: none; }
+html[data-buttons] .btn--primary::after { content: ""; width: 1px; height: 13px; margin-inline-start: 10px; background: currentColor; opacity: .85; animation: caret 1.1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+html[lang="ar"][data-buttons] .btn { letter-spacing: 0; font-size: 14px; }
+
+/* The nav: white, a hairline under it, small uppercase links. */
+header.nav { background: color-mix(in oklab, var(--p-bg) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--paper-line); }
+header.nav .nav__link { font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--p-ink); }
+html[lang="ar"] header.nav .nav__link { font-size: 14px; letter-spacing: 0; }
+
+/* ---------------------------------------------------------------- the dash field */
+.field { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.field canvas { display: block; width: 100%; height: 100%; }
+section.hero--field, #network, #desks { position: relative; }
+.hero--field > .wrap { position: relative; z-index: 1; }
+/* The hero's words sit on white cut out of the field. */
+.hero--field .hero__text { background: var(--p-bg); padding: var(--s-6) var(--s-6) var(--s-6) var(--s-6); margin-inline-start: calc(-1 * var(--s-6)); align-self: center; }
+.hero--field h1 { font-size: clamp(46px, 6vw, 88px); line-height: .96; letter-spacing: -0.05em; margin: 0 0 var(--s-5); }
+.hero--field .hero__lead { color: #3b3b3b; max-width: 34ch; }
+/* Fields in the side margins of a section, only where the margins are wide. */
+.field--side { inset: 12% auto 12% 0; width: max(0px, calc((100vw - var(--container)) / 2 - 24px)); }
+.field--side.field--end { inset-inline: auto 0; }
+@media (max-width: 1279px) { .field--side { display: none; } }
+
+/* ---------------------------------------------------------------- photo stage */
+.hero__stage { position: relative; min-height: 600px; border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: var(--s-6); background: #d9d2c8; }
+.stage__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero__stage .window {
+  position: relative; width: min(100%, 520px);
+  background: color-mix(in oklab, var(--paper) 93%, transparent); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, .7); border-radius: 8px;
+  box-shadow: 0 24px 60px -20px rgba(40, 30, 20, .35);
+}
+.hero__stage .window__bar { border-bottom-color: var(--paper-line); }
+.hero__stage .hits li { background: #fff; border-color: var(--paper-line); border-radius: 4px; }
+.hero__stage .bubble--me { background: #ebe5de; color: var(--p-ink); border-radius: 6px; }
+.hero__stage .ly-float { background: #fff; border: 1px solid var(--paper-line); color: var(--p-ink); }
+/* Typed-in words. */
+.word { display: inline-block; animation: word-in .3s ease-out both; }
+@keyframes word-in { from { opacity: 0; filter: blur(4px); transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .word { animation: none; } html[data-buttons] .btn--primary::after { animation: none; } }
+
+/* ---------------------------------------------------------------- panels */
+.card, .system, .app-frame #agent-app .ns-chat { border-color: var(--paper-line); }
+.system, .feature__ui, .src-ui, .judge-panel .lockout, .prompt-box { background: var(--paper); border-color: var(--paper-line); }
+.card { background: var(--p-bg); border: 1px solid var(--paper-line); border-radius: 6px; }
+.ground-surface { background: var(--paper); }
+.ground-surface .card { background: var(--p-bg); }
+
+/* Desk tiles: a misty photograph of the place, with its data source as a card on top. */
+.desk-tile { padding: 0; overflow: hidden; }
+.desk-tile__media { position: relative; height: 240px; display: flex; align-items: flex-end; padding: var(--s-4); }
+.desk-tile__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 70%; transition: transform .6s ease; }
+.desk-tile:hover .desk-tile__photo { transform: scale(1.03); }
+.desk-tile__media .src-ui { position: relative; width: 100%; background: color-mix(in oklab, var(--paper) 94%, transparent); backdrop-filter: blur(6px); border-radius: 6px; }
+.desk-tile > :not(.desk-tile__media) { margin-inline: var(--s-5); }
+.desk-tile > :last-child { margin-bottom: var(--s-5); }
+
+/* The runtime's chat on the light page. */
+#agent-app .ns-msg.bot { color: var(--p-ink); }
+#agent-app .ns-badge, #agent-app [class*="badge"] { border-radius: 4px; }
+#agent-app .ns-inputbar button { text-transform: uppercase; font-size: 12px; letter-spacing: .05em; font-weight: 600; border-radius: 4px; }
+#agent-app #ns-input { background: #fff; }
+
+/* Claim dialog and step numbers in the new colours. */
+.judge-steps > li::before { background: var(--p-ink); color: #fff; border-radius: 4px; }
+.copy-btn { background: var(--p-ink); color: #fff; border-radius: 4px; text-transform: uppercase; font-size: 12px; letter-spacing: .05em; font-weight: 600; }
+
+/* Footer stays dark: the one dark band on the page. */
+footer.closing { background: var(--p-inv-bg); }
+
+/* Labels the kit sizes elsewhere: keep every eyebrow the same small uppercase size. */
+p.eyebrow { font-size: 12px !important; line-height: 1.4 !important; letter-spacing: .08em !important; text-transform: uppercase; color: var(--p-muted) !important; font-weight: 500 !important; margin: 0 0 var(--s-4) !important; }
+html[lang="ar"] p.eyebrow { font-size: 14px !important; letter-spacing: 0 !important; }
+/* On the dark footer the primary button turns tan. */
+html[data-buttons] .ground-inverse .btn--primary { background: var(--tan); color: var(--p-ink); }
+html[data-buttons] .ground-inverse .btn--primary:hover { background: #f0d9c6; }
+.desk-source { border-radius: 4px !important; }
+.footer__credits { display: block; margin-top: var(--s-2); font-size: 12px; color: var(--p-inv-muted); }
+.footer__credits a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+footer.closing .btn--wide { width: auto; min-height: 52px; padding: 0 28px; font-size: 13px; }
+/* The visitor's own chat messages: a soft warm grey, as in the hero window. */
+#agent-app { --ns-user-bg: #ebe5de; --ns-user-fg: #1b1b1b; }

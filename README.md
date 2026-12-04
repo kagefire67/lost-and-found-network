@@ -315,3 +315,8 @@ See [CONFORMANCE.md](CONFORMANCE.md) for each check and how to see it.
 ## Licence
 
 MIT (see `LICENSE`). The vendored runtime and scripts are Apache 2.0.
+
+The home page's photographs are stand-ins from Wikimedia Commons, blurred and toned for
+the page: Thomas Leuthard (CC BY 2.0), Perman6647 (CC0), LERK (CC BY-SA 4.0) and MBH
+(CC BY 4.0). The page footer links each one. The home page's design kit files in
+`home/assets` come from the taste-skill project (MIT).

@@ -4,6 +4,9 @@
 import { Desks } from "./desks.js";
 
 export class App {
+  /** Which stand-in photograph each kind of desk shows: a taxi, a metro platform, a mall. */
+  static PHOTO = { builtin: "taxi", csv: "metro", "mock-vendor": "mall" };
+
   /**
    * A small picture of where a desk's items live: its staff form, its spreadsheet, or the
    * vendor API call. Drawn with DOM text, labelled for screen readers.
@@ -55,7 +58,16 @@ export class App {
       const covers = el("p", "", desk.covers, `covers_${desk.id}`);
       const source = el("p", "desk-source", Desks.DATA_SOURCE[desk.adapter].en, `src_${desk.adapter}`);
       const more = el("span", "desk-tile__more", "Open the desk's page", "open_desk");
-      card.append(App.sourcePicture(desk.adapter), head, covers, source, more);
+      // A misty photograph of the place, with the data-source picture as a card on top.
+      const media = el("div", "desk-tile__media");
+      const photo = el("img", "desk-tile__photo");
+      photo.src = `assets/img/photo-${App.PHOTO[desk.adapter] || "mall"}.webp`;
+      photo.alt = "";
+      photo.loading = "lazy";
+      photo.width = 800;
+      photo.height = 533;
+      media.append(photo, App.sourcePicture(desk.adapter));
+      card.append(media, head, covers, source, more);
       item.append(card);
       list?.append(item);
       if (footer) {

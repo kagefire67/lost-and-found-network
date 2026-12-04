@@ -126,7 +126,12 @@
     "judge_copy": "Copy",
     "judge_copied": "Copied",
     "judge_go": "Go to the chat ↑",
-    "jt_title": "Answer sheet"
+    "jt_title": "Answer sheet",
+    "eb_report": "The assistant",
+    "eb_network": "How it connects",
+    "eb_security": "Safety",
+    "eb_desks": "The desks",
+    "eb_judges": "For judges"
   },
   "ar": {
     "demo": "مشروع تجريبي. كل الجهات في هذا الموقع خيالية، وكذلك كل الأغراض.",
@@ -255,6 +260,11 @@
     "judge_copy": "نسخ",
     "judge_copied": "تم النسخ",
     "judge_go": "اذهب إلى المحادثة ↑",
-    "jt_title": "ورقة الإجابات"
+    "jt_title": "ورقة الإجابات",
+    "eb_report": "المساعد",
+    "eb_network": "كيف يتصل",
+    "eb_security": "الأمان",
+    "eb_desks": "المكاتب",
+    "eb_judges": "للحكام"
   }
 }
