@@ -5,29 +5,56 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{name_en}} · Lost and Found</title>
   <meta name="description" content="{{covers_en}}">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="desk-page.js"></script>
   <script type="module" src="site.js"></script>
+  <script type="module" src="glyph-field.js"></script>
 </head>
 <body>
-  <div class="demo-note"><div class="wrap"><span data-i18n="demo">Demo project. {{name_en}} is a fictional organisation.</span>
-    <button type="button" id="lang-toggle" class="lang-toggle" lang="ar">العربية</button></div></div>
-  <header class="site">
-    <div class="wrap">
-      <h1><span data-i18n="name">{{name_en}}</span> · <span data-i18n="lostfound">Lost and Found</span></h1>
-      <p data-i18n="covers">{{covers_en}}</p>
-      <p class="data-source" data-i18n="data_source">{{data_source_en}}</p>
+  <div class="demo-note"><div class="wrap"><span data-i18n="demo">Demo project. {{name_en}} is a fictional organisation.</span></div></div>
+  <header class="nav">
+    <div class="wrap nav__row">
+      <a class="brand" href="#top"><span class="brand__mark" aria-hidden="true"></span><span data-i18n="name">{{name_en}}</span></a>
+      <nav class="nav__links" aria-label="Page">
+        <a href="#assistant" data-i18n="ask">Ask the desk</a>
+        <a href="staff.html" data-i18n="staff_link">Staff</a>
+        <button type="button" id="lang-toggle" class="lang-toggle" lang="ar">العربية</button>
+      </nav>
     </div>
   </header>
 
-  <main class="wrap">
-    <div class="card">
-      <h2 data-i18n="why_title">Why we never list found items</h2>
-      <p data-i18n="why_1">We don't publish what we've found, so nobody can claim an item just by reading its description. To claim, you answer a few questions only the owner could know. Our own server checks your answers privately and only says whether they match.</p>
-      <p data-i18n="why_2">This desk also publishes an agent, so a lost and found assistant on another site can search here for you, after you agree.</p>
-    </div>
+  <main id="top">
+    <section class="hero">
+      <div class="field" aria-hidden="true"><canvas data-glyph-field></canvas></div>
+      <div class="wrap hero__grid">
+        <div class="hero__text">
+          <p class="eyebrow" data-i18n="kind">{{kind_en}}</p>
+          <h1><span data-i18n="name">{{name_en}}</span><br><span class="h1__soft" data-i18n="lostfound">Lost and Found</span></h1>
+          <p class="lead" data-i18n="covers">{{covers_en}}</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#assistant" data-i18n="ask">Ask the desk</a>
+            <span class="tagbox data-source" data-i18n="data_source">{{data_source_en}}</span>
+          </div>
+        </div>
+        {{photo_raw}}
+      </div>
+    </section>
 
-    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <section class="wrap panel">
+      <p class="eyebrow" data-i18n="eb_why">How claiming works</p>
+      <h2 data-i18n="why_title">Why we never list found items</h2>
+      <div class="panel__cols">
+        <p data-i18n="why_1">We don't publish what we've found, so nobody can claim an item just by reading its description. To claim, you answer a few questions only the owner could know. Our own server checks your answers privately and only says whether they match.</p>
+        <p data-i18n="why_2">This desk also publishes an agent, so a lost and found assistant on another site can search here for you, after you agree.</p>
+      </div>
+    </section>
+
+    <section id="assistant" class="wrap assistant" aria-labelledby="assistant-heading">
+      <p class="eyebrow" data-i18n="eb_ask">The desk assistant</p>
       <h2 id="assistant-heading" data-i18n="ask">Ask the desk</h2>
       <p class="assistant-note" data-i18n="note">Your messages go to the AI provider in the settings below. Never type your name, phone number or the item's private details here.</p>
       <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use this page.</p>
@@ -42,6 +69,12 @@
     </section>
   </main>
 
-  <footer><div class="wrap"><span data-i18n="footer">Deployed from the Lost and Found Desk Kit. Open source (MIT).</span> · <a href="staff.html" data-i18n="staff_link">Staff</a></div></footer>
+  <footer class="footer">
+    <div class="wrap footer__row">
+      <span data-i18n="footer">Deployed from the Lost and Found Desk Kit. Open source (MIT).</span>
+      <a href="staff.html" data-i18n="staff_link">Staff</a>
+    </div>
+    {{photo_credit_raw}}
+  </footer>
 </body>
 </html>

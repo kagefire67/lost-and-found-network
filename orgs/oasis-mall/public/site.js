@@ -20,6 +20,12 @@ export class AssistantMount {
   static async start() {
     // The runtime loads the manifest and network from this folder.
     const siteBase = new URL("./", import.meta.url).href;
+    // The developer trace is only for ?dev=1. Forget a choice saved in this browser earlier.
+    if (new URLSearchParams(location.search).get("dev") === "1") {
+      document.querySelector("#agent-app")?.setAttribute("data-show-dev", "");
+    } else {
+      try { localStorage.removeItem("nsweb-dev"); } catch {}
+    }
     try {
       const { boot } = await import("./runtime/index.js");
       const booted = await boot("#agent-app", {
@@ -27,6 +33,9 @@ export class AssistantMount {
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
       AssistantMount.engine = booted.engine;
+      // The runtime opens its settings panel when no key is saved. Keep the page calm: the
+      // panel starts closed, and the status line says where to open it.
+      document.querySelector("#agent-app details.ns-settings")?.removeAttribute("open");
       // Wrap the consent card so screen readers announce it and focus moves to it.
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;

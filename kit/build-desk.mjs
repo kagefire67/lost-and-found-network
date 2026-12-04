@@ -42,6 +42,16 @@ export const DATA_SOURCE_LABELS = {
 };
 
 /** Lower-case the first letter: "Taxi operator" -> "taxi operator". */
+/**
+ * Optional hero photographs a desk can name in desk.config.json ("photo": "taxi"), with
+ * their licence credits. The files live in the home site's image folder.
+ */
+const PHOTOS = {
+  taxi: { alt: "The back seat of a car, softly blurred", credit: '<a href="https://commons.wikimedia.org/wiki/File:Car_Back_Seat.jpg">Perman6647</a> (CC0)' },
+  metro: { alt: "A metro platform, softly blurred", credit: '<a href="https://commons.wikimedia.org/wiki/File:TokyoMetro-N14-Komagome-station-platform-20171209-155552.jpg">LERK</a> (CC BY-SA 4.0)' },
+  mall: { alt: "Inside a shopping mall, softly blurred", credit: '<a href="https://commons.wikimedia.org/wiki/File:Planet_shopping_mall_interior_22.jpg">MBH</a> (CC BY 4.0)' },
+};
+
 const lcFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** The page strings in English and Arabic. */
@@ -52,6 +62,9 @@ function pageStrings(config) {
     demo: `Demo project. ${config.name.en} is a fictional organisation.`,
     name: config.name.en,
     lostfound: "Lost and Found",
+    kind: config.kind.en,
+    eb_why: "How claiming works",
+    eb_ask: "The desk assistant",
     covers: config.covers.en,
     why_title: "Why we never list found items",
     why_1: "We don't publish what we've found, so nobody can claim an item just by reading its description. To claim, you answer a few questions only the owner could know. Our own server checks your answers privately and only says whether they match.",
@@ -69,6 +82,9 @@ function pageStrings(config) {
     demo: `مشروع تجريبي. ${config.name.ar} جهة خيالية.`,
     name: config.name.ar,
     lostfound: "المفقودات",
+    kind: config.kind.ar,
+    eb_why: "كيف تتم المطالبة",
+    eb_ask: "مساعد المكتب",
     covers: config.covers.ar,
     why_title: "لماذا لا ننشر الأغراض التي نجدها",
     why_1: "لا ننشر ما وجدناه، حتى لا يستطيع أحد المطالبة بغرض لمجرد قراءة وصفه. للمطالبة، تجيب عن بضعة أسئلة لا يعرفها إلا المالك. يتحقق خادمنا من إجاباتك بسرية ويخبرك فقط إن كانت مطابقة.",
@@ -162,6 +178,13 @@ export async function buildDesk({ orgDir, publicUrl = null, out = null }) {
     data_source_en: DATA_SOURCE_LABELS[config.adapter || "builtin"].en,
     covers_lc: coversLc,
     kind_lc: lcFirst(config.kind.en),
+    kind_en: config.kind.en,
+    photo_raw: PHOTOS[config.photo]
+      ? `<figure class="hero__photo"><img src="photo.webp" alt="${PHOTOS[config.photo].alt}" width="800" height="600" fetchpriority="high"></figure>`
+      : "",
+    photo_credit_raw: PHOTOS[config.photo]
+      ? `<div class="wrap footer__credits" dir="ltr">Photo, blurred and toned, via Wikimedia Commons: ${PHOTOS[config.photo].credit}.</div>`
+      : "",
     network: config.network,
     agent: config.agent,
     public_url: url,
@@ -185,6 +208,11 @@ export async function buildDesk({ orgDir, publicUrl = null, out = null }) {
   // Styles: the kit's desk styles, then the runtime's assistant styles in the desk's colour.
   const assistantCss = (await readFile(path.join(VENDOR, "templates", "assistant.css"), "utf8")).replace(/#2563eb/g, config.theme.primary);
   await writeFile(path.join(outDir, "styles.css"), render(await readFile(path.join(TEMPLATES, "styles.css"), "utf8"), values) + assistantCss);
+  // The home site's moving dash field, and the desk's photo if it names one.
+  await cp(path.join(ROOT, "home", "glyph-field.js"), path.join(outDir, "glyph-field.js"));
+  if (PHOTOS[config.photo]) {
+    await cp(path.join(ROOT, "home", "assets", "img", `photo-${config.photo}.webp`), path.join(outDir, "photo.webp"));
+  }
   await writeFile(path.join(outDir, "desk-strings.json"), `${JSON.stringify(pageStrings(config), null, 2)}\n`);
   await writeFile(path.join(outDir, `${config.network}.hocon`), render(await readFile(path.join(TEMPLATES, "network.hocon"), "utf8"), values));
   await writeFile(path.join(outDir, "agent-manifest.json"), `${JSON.stringify(manifest(config, values), null, 2)}\n`);

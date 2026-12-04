@@ -5,17 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>{{name_en}} · Staff desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="staff.js"></script>
 </head>
 <body class="staff">
   <div class="demo-note"><div class="wrap">Demo project. {{name_en}} is a fictional organisation.</div></div>
-  <header class="site">
-    <div class="wrap">
-      <h1>{{name_en}} · Staff desk</h1>
-      <p>Log found items, redeem claim codes, and review alerts.</p>
+  <header class="nav">
+    <div class="wrap nav__row">
+      <a class="brand" href="./"><span class="brand__mark" aria-hidden="true"></span><span>{{name_en}}</span></a>
+      <nav class="nav__links" aria-label="Page"><a href="./">Public page</a></nav>
     </div>
   </header>
+  <section class="wrap staff-head">
+    <p class="eyebrow">Staff desk</p>
+    <h1>{{name_en}} · Staff desk</h1>
+    <p class="lead">Log found items, redeem claim codes, and review alerts.</p>
+  </section>
 
   <main class="wrap">
     <form id="signin" class="card">

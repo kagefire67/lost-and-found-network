@@ -19,6 +19,7 @@
     "http://127.0.0.1:8080"
   ],
   "itemPrefix": "ST",
+  "photo": "taxi",
   "theme": {
     "primary": "#7a4a00",
     "bg": "#fbf7f0"
