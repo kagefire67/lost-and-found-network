@@ -145,25 +145,18 @@ Desk servers (same origin as their desk site; private)
 Needs **Node.js 22 or newer**. No `npm install`: the project has no dependencies.
 On Windows PowerShell, type `npm.cmd` instead of `npm`.
 
-Open five terminals in this folder and run one command in each:
+Start everything in one terminal:
 
 ```bash
-npm run serve:home
-```
-```bash
-npm run serve:sandline
-```
-```bash
-npm run serve:creekline
-```
-```bash
-npm run serve:vendor
-```
-```bash
-npm run serve:oasis
+npm run serve:all
 ```
 
-`serve:vendor` starts DemoVendor, the fictional lost and found software that Oasis Mall
+This starts the home site, the three desks and DemoVendor, and labels each line of
+output with the server's name (`[home]`, `[sandline]`, `[creekline]`, `[vendor]`,
+`[oasis]`). Press **Ctrl+C** once to stop them all. To run one server on its own, use
+its own script, such as `npm run serve:sandline`.
+
+DemoVendor is the fictional lost and found software that Oasis Mall
 reads its items from.
 
 Open <http://127.0.0.1:8080/>. Each site is its own origin (`127.0.0.1:8080`,
@@ -171,8 +164,9 @@ Open <http://127.0.0.1:8080/>. Each site is its own origin (`127.0.0.1:8080`,
 chat locally, connect a model in **⚙ AI model settings** (for example **Connect with
 OpenRouter**). The hosted site pays for judges' model calls, so there they need no key.
 
-Each desk server prints a **staff password** when it starts. Use it on
-<http://localhost:8081/staff.html>.
+Each desk prints a **staff password** when it starts, such as
+`[sandline] Staff page password for this run: ...`. Use it on that desk's staff page,
+such as <http://localhost:8081/staff.html>.
 
 Real desks never keep answers in a repository. Staff log items on the staff page (or
 import a CSV), and the server stores only hashes.
