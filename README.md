@@ -29,16 +29,23 @@ to give up their data.
 ## Judge tour (2 minutes)
 
 1. Open the live site (link above). The site pays for the AI, so you need no key.
-2. In the chat, type: `I lost a black wallet in a taxi two days ago`
-3. Click **Allow** on each card. Three desks answer with item numbers and questions,
-   never with what the items look like.
+2. In the chat, type:
+   `I lost a black wallet two days ago. I took the metro to the mall, then a taxi home.`
+3. Click **Allow** on each card. The taxi, metro and mall desks answer with item numbers
+   and questions, never with what the items look like.
 4. Answer the questions for **ST-1042** with the sheet below. You get a private form
    for your name and phone (the AI never sees it), then a one-time claim code.
-5. Try being a scammer: answer **ST-1043** wrongly three times. The item locks.
+5. Try being a scammer. Start a **New chat**, type `I lost a black phone two days ago in a taxi.`,
+   and answer **ST-1043** wrongly three times. The item locks, and the desk's staff get
+   an alert (screenshot below).
 
 | Claim form (the AI never sees it) | Your claim code |
 |---|---|
 | ![Claim dialog](docs/screenshots/claim-dialog.png) | ![Claim code](docs/screenshots/claim-code.png) |
+
+What the desk's staff see after step 5:
+
+![Staff page: ST-1043 locked after 3 wrong answers, with an alert](docs/screenshots/staff-alert.png)
 
 ### Demo answer sheet
 
