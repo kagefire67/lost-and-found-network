@@ -129,7 +129,8 @@
     "eb_network": "How it connects",
     "eb_security": "Safety",
     "eb_desks": "The desks",
-    "eb_judges": "For judges"
+    "eb_judges": "For judges",
+    "src_private": "🔒 Private: only this desk's staff see this"
   },
   "ar": {
     "demo": "مشروع تجريبي. كل الجهات في هذا الموقع خيالية، وكذلك كل الأغراض.",
@@ -261,6 +262,7 @@
     "eb_network": "كيف يتصل",
     "eb_security": "الأمان",
     "eb_desks": "المكاتب",
-    "eb_judges": "للحكام"
+    "eb_judges": "للحكام",
+    "src_private": "🔒 خاص: لا يراه إلا موظفو هذا المكتب"
   }
 }

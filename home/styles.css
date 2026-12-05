@@ -360,6 +360,8 @@ section.hero--field, #network, #desks { position: relative; }
 .desk-tile__media { position: relative; height: 240px; display: flex; align-items: flex-end; padding: var(--s-4); }
 .desk-tile__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 70%; transition: transform .6s ease; }
 .desk-tile:hover .desk-tile__photo { transform: scale(1.03); }
+.src-private { position: relative; width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.src-private__label { margin: 0; align-self: flex-start; padding: 3px 8px; border-radius: 4px; background: #1b1b1b; color: #fff; font-size: 12px; font-weight: 500; line-height: 1.4; }
 .desk-tile__media .src-ui { position: relative; width: 100%; background: color-mix(in oklab, var(--paper) 94%, transparent); backdrop-filter: blur(6px); border-radius: 6px; }
 .desk-tile > :not(.desk-tile__media) { margin-inline: var(--s-5); }
 .desk-tile > :last-child { margin-bottom: var(--s-5); }

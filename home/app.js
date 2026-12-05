@@ -66,7 +66,11 @@ export class App {
       photo.loading = "lazy";
       photo.width = 800;
       photo.height = 533;
-      media.append(photo, App.sourcePicture(desk.adapter));
+      // The preview shows the desk's own private records, so it says so: the network never
+      // shows what an item looks like.
+      const preview = el("div", "src-private");
+      preview.append(el("p", "src-private__label", "🔒 Private: only this desk's staff see this", "src_private"), App.sourcePicture(desk.adapter));
+      media.append(photo, preview);
       card.append(media, head, covers, source, more);
       item.append(card);
       list?.append(item);
