@@ -15,6 +15,7 @@
 //   vercel.json        hosting settings: serve public/, CORS on public agent files
 // Secrets are NOT in any of these: they are environment variables in the host's dashboard.
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,20 +42,119 @@ const HOME_ROUTES = {
   "llm/v1/models": ["GET", "OPTIONS"],
 };
 
-/** Vercel settings: serve public/ as files; CORS on everything except the API routes. */
-const VERCEL_JSON = {
-  outputDirectory: "public",
-  headers: [
-    {
-      source: "/((?!api/).*)",
-      headers: [
-        { key: "Access-Control-Allow-Origin", value: "*" },
-        { key: "X-Content-Type-Options", value: "nosniff" },
-        { key: "Cache-Control", value: "no-cache" },
-      ],
-    },
-  ],
-};
+/**
+ * The addresses the assistant's own settings panel can call, besides the site's router:
+ * Otari and OpenRouter sign-in (runtime/otari-connect.js, runtime/openrouter-connect.js)
+ * and the provider presets in runtime/ui.js. tests/csp.test.mjs checks the list still
+ * covers the runtime. A router typed by hand under Advanced settings is not on it.
+ */
+export const SETTINGS_ORIGINS = [
+  "https://otari.ai",
+  "https://api.otari.ai",
+  "https://eu.api.otari.ai",
+  "https://openrouter.ai",
+  "https://generativelanguage.googleapis.com",
+  "https://api.groq.com",
+  "https://api.openai.com",
+  "https://api.anthropic.com",
+];
+
+/** The policy for the coded-tool worker, as the runtime requires (runtime/sandbox-worker.js). */
+const WORKER_CSP = "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'";
+
+/**
+ * The sha256 sources for every inline <script> in the site's HTML files, so script-src
+ * can stay without 'unsafe-inline'.
+ *
+ * :param dir: The site's public folder.
+ * :return: Sources like 'sha256-...', sorted and without repeats.
+ */
+async function inlineScriptHashes(dir) {
+  const hashes = new Set();
+  for (const entry of await readdir(dir, { withFileTypes: true, recursive: true })) {
+    if (!entry.isFile() || !entry.name.endsWith(".html")) continue;
+    const html = await readFile(path.join(entry.parentPath ?? entry.path, entry.name), "utf8");
+    for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+      if (/\bsrc\s*=/i.test(match[1]) || !match[2]) continue;
+      hashes.add(`'sha256-${createHash("sha256").update(match[2], "utf8").digest("base64")}'`);
+    }
+  }
+  return [...hashes].sort();
+}
+
+/**
+ * A restrictive Content-Security-Policy for a site's pages.
+ *
+ * :param scriptHashes: The inline scripts' sha256 sources.
+ * :param connect: Origins the page calls: desks, the model router, sign-in services.
+ * :param frames: Origins the page may load in a hidden frame (partners' action bridges).
+ * :param framed: True for the action bridge, which other agent sites must be able to frame.
+ * :return: The header value.
+ */
+export function pageCsp({ scriptHashes, connect, frames, framed = false }) {
+  const list = (items) => [...new Set(items)].join(" ");
+  return [
+    "default-src 'self'",
+    `script-src ${list(["'self'", ...scriptHashes])}`,
+    // The runtime and the page set inline styles; styles cannot run code.
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' data: blob:",
+    `connect-src ${list(["'self'", ...connect])}`,
+    `frame-src ${list(["'self'", ...frames])}`,
+    "worker-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    ...(framed ? [] : ["frame-ancestors 'none'"]),
+  ].join("; ");
+}
+
+/**
+ * A URL's origin as a CSP source, or null when it is not a URL. CSP cannot name an IPv6
+ * address, which only the local packages use (Creekline on [::1]); there the source is
+ * the bare scheme. Real deployments use host names and keep exact origins.
+ */
+function originOf(url) {
+  try {
+    const parsed = new URL(url);
+    return parsed.hostname.startsWith("[") ? `${parsed.protocol}` : parsed.origin;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Vercel settings: serve public/ as files; CORS on everything except the API routes; the
+ * page policy everywhere else, a frameable one for the action bridge, and the worker's own.
+ *
+ * :param dir: The site's public folder, already built.
+ * :param connect: Origins its pages call.
+ * :param frames: Origins its pages may frame.
+ * :return: The vercel.json object.
+ */
+async function vercelJson(dir, connect, frames) {
+  const manifest = JSON.parse(await readFile(path.join(dir, "agent-manifest.json"), "utf8"));
+  const routers = [manifest.llm_router?.base_url, manifest.llm_router?.byok_router].map(originOf).filter(Boolean);
+  const policy = { scriptHashes: await inlineScriptHashes(dir), connect: [...connect, ...routers, ...SETTINGS_ORIGINS], frames };
+  const csp = (value) => [{ key: "Content-Security-Policy", value }];
+  return {
+    outputDirectory: "public",
+    headers: [
+      {
+        source: "/((?!api/).*)",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Cache-Control", value: "no-cache" },
+        ],
+      },
+      { source: "/((?!api/|bridge/|runtime/sandbox-worker\\.js).*)", headers: csp(pageCsp(policy)) },
+      { source: "/bridge/(.*)", headers: csp(pageCsp({ ...policy, framed: true })) },
+      { source: "/runtime/sandbox-worker.js", headers: csp(WORKER_CSP) },
+    ],
+  };
+}
 
 /** One API route file: Vercel's classic Node.js function, export default (req, res). */
 function routeFile(route, methods) {
@@ -144,7 +244,7 @@ export async function handle(req, res, path, methods) {
 `;
 }
 
-async function writeCommon(outDir, kind, routes) {
+async function writeCommon(outDir, kind, routes, { connect = [], frames = [] } = {}) {
   await cp(path.join(KIT, "server"), path.join(outDir, "lib", "server"), { recursive: true });
   await writeFile(path.join(outDir, "lib", "handler.mjs"), handlerFile(kind));
   for (const [route, methods] of Object.entries(routes)) {
@@ -152,7 +252,8 @@ async function writeCommon(outDir, kind, routes) {
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, routeFile(route, methods));
   }
-  await writeFile(path.join(outDir, "vercel.json"), `${JSON.stringify(VERCEL_JSON, null, 2)}\n`);
+  const settings = await vercelJson(path.join(outDir, "public"), connect, frames);
+  await writeFile(path.join(outDir, "vercel.json"), `${JSON.stringify(settings, null, 2)}\n`);
   await writeFile(path.join(outDir, "package.json"), `${JSON.stringify({ private: true, type: "module", engines: { node: "22.x" } }, null, 2)}\n`);
 }
 
@@ -181,7 +282,7 @@ async function packageDesk(id, url, homeOrigin, vendorUrl) {
   const data = await readDeskData(orgDir, config);
   await cleanSite(outDir);
   await buildDesk({ orgDir, publicUrl: url, out: path.join(outDir, "public") });
-  await writeCommon(outDir, "desk", DESK_ROUTES);
+  await writeCommon(outDir, "desk", DESK_ROUTES, { connect: [originOf(url)] });
   const hosted = { ...config, publicUrl: url, claimOrigins: [homeOrigin] };
   if (hosted.mockVendor) {
     // Hosted: the vendor's address from sites.json; its key only from DEMO_VENDOR_API_KEY.
@@ -245,7 +346,8 @@ async function packageHome(url, desks, publisherFunded) {
   const build = spawnSync("node", [path.join(VENDOR, "scripts", "build_network.mjs"), path.join(pub, "lost_and_found.hocon"), "--manifest", manifestPath], { encoding: "utf8" });
   const output = `${build.stdout}${build.stderr}`;
   if (build.status !== 0 || /WARNING|ERROR/.test(output)) throw new Error(`Home build reported problems:\n${output}`);
-  await writeCommon(outDir, "home", HOME_ROUTES);
+  const deskOrigins = desks.map((d) => originOf(d.hostedOrigin));
+  await writeCommon(outDir, "home", HOME_ROUTES, { connect: [originOf(url), ...deskOrigins], frames: deskOrigins });
   await writeFile(path.join(outDir, "lib", "home-data.mjs"), `// Generated by kit/package.mjs.\nexport const homeOrigin = ${JSON.stringify(new URL(url).origin)};\n`);
 }
 

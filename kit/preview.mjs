@@ -10,7 +10,7 @@ import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".txt": "text/plain; charset=utf-8" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8" };
 
 const args = process.argv.slice(2);
 const siteDir = path.resolve(args[0] || ".");
@@ -19,6 +19,21 @@ const port = Number(opt("port", "8080"));
 const host = opt("host", "127.0.0.1");
 const publicDir = path.join(siteDir, "public");
 const routes = new Map();
+// vercel.json's header rules, applied in order: a later rule replaces an earlier one's header.
+let headerRules = [];
+try {
+  const settings = JSON.parse(await readFile(path.join(siteDir, "vercel.json"), "utf8"));
+  headerRules = (settings.headers || []).map((rule) => ({ test: new RegExp(`^${rule.source}$`), headers: rule.headers }));
+} catch { /* no vercel.json: no extra headers */ }
+
+/** The vercel.json headers for one path. */
+function headersFor(pathname) {
+  const out = {};
+  for (const rule of headerRules) {
+    if (rule.test.test(pathname)) for (const { key, value } of rule.headers) out[key] = value;
+  }
+  return out;
+}
 
 async function route(pathname) {
   if (!routes.has(pathname)) {
@@ -56,7 +71,7 @@ const server = http.createServer(async (req, res) => {
   }
   try {
     if (!(await stat(file)).isFile()) throw new Error();
-    res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream", "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-cache" });
+    res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream", ...headersFor(url.pathname) });
     res.end(await readFile(file));
   } catch {
     res.writeHead(404, { "Content-Type": "text/plain" }).end("Not found");

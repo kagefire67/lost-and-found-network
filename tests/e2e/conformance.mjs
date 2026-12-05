@@ -8,6 +8,7 @@
 //   5. a composition cycle (desk A -> desk B -> desk A) -> B is never offered A
 //   6. a peer naming its own router                     -> ignored; calls stay on ours
 //   7. private context: only explicitly allowed fields reach a desk
+//   8. the visitor's own key (BYOK) never reaches any desk server, in any header or body
 //
 // Cases 2, 3, 5 and 6 need a misbehaving desk, so the test browser rewrites that desk's
 // public files in flight (only in this test). The model is scripted; no key is needed.
@@ -49,14 +50,38 @@ const router = new ScriptedRouter(KEY);
 await router.listen(8791);
 const logs = { sandline: [], creekline: [] };
 const start = (name, args) => {
-  const p = spawn("node", args, { env: { ...process.env, STAFF_TOKEN: "x" }, stdio: ["ignore", "pipe", "pipe"] });
+  const p = spawn("node", args, { env: { ...process.env, STAFF_TOKEN: "x", DEMO_VENDOR_URL: "http://127.0.0.1:8090", DEMO_VENDOR_API_KEY: "conformance-vendor-key" }, stdio: ["ignore", "pipe", "pipe"] });
   if (logs[name]) p.stdout.on("data", (d) => logs[name].push(...String(d).trim().split("\n")));
   return p;
 };
+// Each desk server runs on an inner port, behind a recorder on its usual address that keeps
+// every byte the desk receives, so case 8 can check that the test key never arrives.
+const wire = { sandline: [], creekline: [], oasis: [] };
+const taps = [];
+async function tap(name, host, port, innerPort) {
+  const server = net.createServer((client) => {
+    const upstream = net.connect(innerPort, "127.0.0.1");
+    client.on("data", (chunk) => wire[name].push(chunk));
+    client.pipe(upstream);
+    upstream.pipe(client);
+    const end = () => { client.destroy(); upstream.destroy(); };
+    client.on("error", end);
+    upstream.on("error", end);
+    client.on("close", end);
+    upstream.on("close", end);
+  });
+  await new Promise((resolve) => server.listen(port, host, resolve));
+  taps.push(server);
+}
+await tap("sandline", "127.0.0.1", 8081, 18081);
+await tap("creekline", ipv6 ? "::1" : "127.0.0.1", ipv6 ? 8083 : 8084, 18083);
+await tap("oasis", "127.0.0.1", 8085, 18085);
 const procs = [
   start("home", ["vendor/agentify-website/scripts/serve_site.mjs", "home", "--port", "8080", "--open-as", "127.0.0.1"]),
-  start("sandline", ["kit/dev-server.mjs", "orgs/sandline-taxi", "--port", "8081"]),
-  start("creekline", ["kit/dev-server.mjs", "orgs/creekline-metro", ...(ipv6 ? ["--host", "::1", "--port", "8083"] : ["--host", "127.0.0.1", "--port", "8084"])]),
+  start("sandline", ["kit/dev-server.mjs", "orgs/sandline-taxi", "--port", "18081"]),
+  start("creekline", ["kit/dev-server.mjs", "orgs/creekline-metro", "--host", "127.0.0.1", "--port", "18083"]),
+  start("vendor", ["demo-vendor/server.mjs", "--port", "8090"]),
+  start("oasis", ["kit/dev-server.mjs", "orgs/oasis-mall", "--port", "18085"]),
 ];
 
 /** Fetch the real file (through the IPv6 shim if needed) so a test can rewrite it. */
@@ -212,11 +237,34 @@ try {
     check("7 private context: the private token did not reach the desk", !flat.includes("backend_token"), JSON.stringify(sent));
     await context.close();
   }
+
+  // 8. A real search reaches all three desks' servers, the visitor's key in use throughout.
+  {
+    const { context, page } = await openHome(browser);
+    const reply = await say(page, "I lost a black wallet two days ago. I took the metro to the mall, then a taxi home.");
+    check("8 BYOK: a search with the visitor's key reached all three desks", /Sandline Taxi:[\s\S]*Creekline Metro:[\s\S]*Oasis Mall:/.test(reply), reply);
+    await context.close();
+  }
+
+  // 8. The visitor's own key went only to the router: no desk server received it, in any
+  //    header or body, across every case above (searches, checks and agent files).
+  {
+    const routerSawKey = router.records.some((r) => r.authOk);
+    for (const [name, chunks] of Object.entries(wire)) {
+      const bytes = Buffer.concat(chunks);
+      const text = bytes.toString("latin1");
+      const requests = (text.match(/^(GET|POST|OPTIONS|HEAD) /gm) || []).length;
+      const leaked = text.includes(KEY) || text.includes(Buffer.from(KEY).toString("base64"));
+      check(`8 BYOK: the ${name} desk server never received the visitor's key (${requests} requests, ${bytes.length} bytes checked)`, requests > 0 && !leaked, leaked ? "the key was in a request" : requests ? "" : "no requests reached this desk, so nothing was checked");
+    }
+    check("8 BYOK: the key was in use, so the check above means something", routerSawKey);
+  }
 } catch (error) {
   check("the demo ran to the end", false, String(error).slice(0, 300));
 } finally {
   await browser?.close();
   for (const p of procs) p.kill();
+  for (const t of taps) t.close();
   await router.close();
 }
 
