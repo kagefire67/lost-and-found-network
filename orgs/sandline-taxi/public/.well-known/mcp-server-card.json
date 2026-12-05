@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "io.github.kagefire67/sandline-taxi-desk",
+  "title": "Sandline Taxi lost and found desk",
+  "description": "Items left in Sandline Taxi cabs anywhere in the city. Search found items by category, colour, date and area, and check ownership with questions only the owner can answer. Item descriptions are never published. Demo: Sandline Taxi is a fictional organisation.",
+  "version": "0.1.0",
+  "websiteUrl": "http://localhost:8081/",
+  "repository": {
+    "url": "https://github.com/kagefire67/lost-and-found-network",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "http://localhost:8081/api/mcp"
+    }
+  ]
+}

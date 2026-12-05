@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "io.github.kagefire67/creekline-metro-desk",
+  "title": "Creekline Metro lost and found desk",
+  "description": "Items left on Creekline Metro trains and in its stations. Search found items by category, colour, date and area, and check ownership with questions only the owner can answer. Item descriptions are never published. Demo: Creekline Metro is a fictional organisation.",
+  "version": "0.1.0",
+  "websiteUrl": "http://[::1]:8083/",
+  "repository": {
+    "url": "https://github.com/kagefire67/lost-and-found-network",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "http://[::1]:8083/api/mcp"
+    }
+  ]
+}

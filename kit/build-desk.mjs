@@ -100,6 +100,26 @@ function pageStrings(config) {
   return { en, ar };
 }
 
+/**
+ * The desk's MCP server card (application/mcp-server-card+json).
+ *
+ * :param config: The desk's desk.config.json.
+ * :param url: The desk's public address, without a trailing slash.
+ * :return: The card.
+ */
+function serverCard(config, url) {
+  return {
+    $schema: "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+    name: `io.github.kagefire67/${config.id}-desk`,
+    title: `${config.name.en} lost and found desk`,
+    description: `${config.covers.en} Search found items by category, colour, date and area, and check ownership with questions only the owner can answer. Item descriptions are never published. Demo: ${config.name.en} is a fictional organisation.`,
+    version: "0.1.0",
+    websiteUrl: `${url}/`,
+    repository: { url: "https://github.com/kagefire67/lost-and-found-network", source: "github" },
+    remotes: [{ type: "streamable-http", url: `${url}/api/mcp` }],
+  };
+}
+
 /** The agent-manifest.json for a desk. */
 function manifest(config, values) {
   return {
@@ -208,6 +228,10 @@ export async function buildDesk({ orgDir, publicUrl = null, out = null }) {
   // Styles: the kit's desk styles, then the runtime's assistant styles in the desk's colour.
   const assistantCss = (await readFile(path.join(VENDOR, "templates", "assistant.css"), "utf8")).replace(/#2563eb/g, config.theme.primary);
   await writeFile(path.join(outDir, "styles.css"), render(await readFile(path.join(TEMPLATES, "styles.css"), "utf8"), values) + assistantCss);
+  // An MCP server card, so registries such as the NANDA Index can list this desk's tool
+  // server. The index checks: $schema, a "namespace/name" name, description, version, remotes.
+  await mkdir(path.join(outDir, ".well-known"), { recursive: true });
+  await writeFile(path.join(outDir, ".well-known", "mcp-server-card.json"), `${JSON.stringify(serverCard(config, url), null, 2)}\n`);
   // The home site's moving dash field, and the desk's photo if it names one.
   await cp(path.join(ROOT, "home", "glyph-field.js"), path.join(outDir, "glyph-field.js"));
   if (PHOTOS[config.photo]) {
