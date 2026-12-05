@@ -60,9 +60,11 @@ date, so say you lost it two or three days ago.
 | Oasis Mall | OM-50112 | black wallet | a **cinema ticket** · a **broken zip** · **blue** inside |
 
 The scammer path: answer ST-1043's questions wrongly three times. The item locks, and
-the alert appears on the Sandline staff page. Demo items reset themselves an hour after
-being claimed or locked (`demoResetMinutes`), so the next tester can try again. Items
-staff log never reset.
+the alert appears on the Sandline staff page. Each visitor (by IP address) gets their own
+copy of the demo items, so many testers can run the tour at once: one tester's claim or
+lock never shows up for another. A copy resets 10 minutes after being claimed or locked
+(`demoResetMinutes`; the host can override it with `DEMO_RESET_MINUTES`). Items staff
+log are shared and never reset.
 
 ## The problem
 

@@ -260,3 +260,41 @@ test("demo items reset themselves after demoResetMinutes; staff-logged items nev
   assert.equal(await service.itemStatus("ST-1042"), "held", "the demo item is back for the next tester");
   assert.equal(await service.itemStatus(logged.item_id), "locked", "a real item stays locked until staff unlock it");
 });
+
+test("each visitor gets their own copy of the demo items; staff-logged items are shared", async () => {
+  const now = () => new Date("2026-11-27T10:00:00Z");
+  const items = DeskService.prepareItems(RECORDS, PEPPER, now());
+  const service = new DeskService({ ...CONFIG, pepper: PEPPER, demoResetMinutes: 10 }, items, new MemoryStore(() => now().getTime()), now);
+  const A = "203.0.113.5";
+  const B = "198.51.100.7";
+  const search = { category: "wallet", date_from: "2026-11-20", date_to: "2026-11-27" };
+  const ids = async (ip) => (await service.searchItems(await service.startSession(), search, ip)).candidates.map((c) => c.item_id);
+
+  // Visitor A claims ST-1042.
+  const sid = await service.startSession();
+  const match = await service.verifyOwnership(sid, { item_id: "ST-1042", answers: OWNER }, A);
+  assert.equal(match.result, "match");
+  const claim = await service.createClaim({ item_id: "ST-1042", verification_token: match.verification_token, name: "Test", phone: "+971500000000" });
+  assert.equal(claim.ok, true);
+  assert.ok(!(await ids(A)).includes("ST-1042"), "A's copy is claimed");
+  assert.ok((await ids(B)).includes("ST-1042"), "B still sees the item");
+  const sidB = await service.startSession();
+  assert.equal((await service.verifyOwnership(sidB, { item_id: "ST-1042", answers: OWNER }, B)).result, "match", "B can still claim it");
+
+  // Visitor A locks their copy of ST-1043; B's copy is untouched.
+  for (let i = 0; i < 2; i += 1) {
+    const s = await service.startSession();
+    for (let j = 0; j < 3; j += 1) await service.verifyOwnership(s, { item_id: "ST-1043", answers: SCAMMER }, A);
+  }
+  assert.equal(await service.itemStatus(service.scopeFor("ST-1043", A)), "locked");
+  assert.equal(await service.itemStatus(service.scopeFor("ST-1043", B)), "held");
+  // Staff see the lock and can unlock it.
+  const staffRow = (await service.staffItems()).find((r) => r.item_id === "ST-1043");
+  assert.equal(staffRow.status, "locked");
+  await service.unlockItem("ST-1043");
+  assert.equal(await service.itemStatus(service.scopeFor("ST-1043", A)), "held");
+
+  // A real item has one state for everyone.
+  const logged = await service.logItem({ category: "keys", questions: [{ text: "a", answers: ["x"] }, { text: "b", answers: ["y"] }] });
+  assert.equal(service.scopeFor(logged.item_id, A), logged.item_id);
+});

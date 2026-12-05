@@ -55,7 +55,10 @@ export function createDesk(config, data, env = process.env) {
   const prepare = (records) => DeskService.prepareItems(records, pepper);
   const items = makeSource(config, Array.isArray(data) ? { records: data } : data, env, prepare);
   const store = storeFromEnv(env, config.id);
-  const service = new DeskService({ ...config, pepper }, items, store);
+  // DEMO_RESET_MINUTES lets the host shorten the demo reset (say during judging) without a rebuild.
+  const reset = Number(env.DEMO_RESET_MINUTES);
+  const demoResetMinutes = reset > 0 ? reset : config.demoResetMinutes;
+  const service = new DeskService({ ...config, pepper, demoResetMinutes }, items, store);
   const api = new DeskHttpApi(service, {
     staffToken: env.STAFF_TOKEN || "",
     claimOrigins: config.claimOrigins || [],

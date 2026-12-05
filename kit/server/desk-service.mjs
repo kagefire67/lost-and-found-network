@@ -60,6 +60,25 @@ export class DeskService {
   }
 
   /**
+   * The store key part for an item's state. Demo items get one copy per visitor, so one
+   * judge claiming or locking a demo item never spoils the tour for the next. Real,
+   * staff-logged items have one shared state.
+   *
+   * :param itemId: An item id.
+   * :param ip: The visitor's IP address, or "" when unknown.
+   * :return: The item id, or "<id>@<visitor hash>" for a demo item.
+   */
+  scopeFor(itemId, ip) {
+    if (!ip || !this.seedIds.has(itemId)) return itemId;
+    return `${itemId}@${Secrets.sha256Exact(`${this.config.pepper}|visitor|${ip}`).slice(0, 16)}`;
+  }
+
+  /** For staff: the demo copy that was last locked or claimed, else the item itself. */
+  async staffScope(itemId) {
+    return (this.seedIds.has(itemId) && (await this.store.get(`lastscope:${itemId}`))) || itemId;
+  }
+
+  /**
    * :param config: The desk's desk.config.json.
    * :param items: The desk's items, already prepared with prepareItems().
    * :param store: A store from stores.mjs.
@@ -174,8 +193,8 @@ export class DeskService {
         colour: item.colour,
         found_on: item.foundOn,
         area: item.area,
-        status: await this.itemStatus(item.id),
-        failures: (await this.store.get(`fail:${item.id}`)) || 0,
+        status: await this.itemStatus(await this.staffScope(item.id)),
+        failures: (await this.store.get(`fail:${await this.staffScope(item.id)}`)) || 0,
         questions: item.questions.map((q) => q.text?.en || q.id),
       });
     }
@@ -187,8 +206,10 @@ export class DeskService {
    */
   async unlockItem(itemId) {
     if (!(await this.allItems()).has(itemId)) return { ok: false, reason: "No such item." };
-    await this.store.del(`locked:${itemId}`);
-    await this.store.del(`fail:${itemId}`);
+    for (const scope of new Set([itemId, await this.staffScope(itemId)])) {
+      await this.store.del(`locked:${scope}`);
+      await this.store.del(`fail:${scope}`);
+    }
     return { ok: true, item_id: itemId };
   }
 
@@ -220,9 +241,10 @@ export class DeskService {
    *
    * :param sessionId: The claimant session.
    * :param args: {category, colour?, date_from, date_to, area?, lang?}
+   * :param ip: The visitor's IP, for their own copy of the demo items.
    * :return: {ok: true, candidates, ...} or {ok: false, reason}
    */
-  async searchItems(sessionId, args) {
+  async searchItems(sessionId, args, ip = "") {
     const { limits, search } = this.config;
     const category = Normalize.category(args.category);
     if (!category) {
@@ -251,7 +273,7 @@ export class DeskService {
       if (item.category !== category) continue;
       if (colour && item.colour && item.colour !== colour) continue;
       if (item.foundOn < args.date_from || item.foundOn > latest) continue;
-      const status = await this.itemStatus(item.id);
+      const status = await this.itemStatus(this.scopeFor(item.id, ip));
       if (status === "claimed" || status === "claim_pending") continue;
       matches.push({
         item_id: item.id,
@@ -283,7 +305,7 @@ export class DeskService {
   }
 
   /**
-   * :param itemId: An item id.
+   * :param itemId: An item id, or a scope from scopeFor().
    * :return: "held", "locked", "claim_pending" or "claimed".
    */
   async itemStatus(itemId) {
@@ -300,15 +322,17 @@ export class DeskService {
    *
    * :param sessionId: The claimant session.
    * :param args: {item_id, answers: {questionId: text} or [{id|question_id, answer}]}
+   * :param ip: The visitor's IP, for their own copy of the demo items.
    * :return: {result: "match" | "no_match" | "locked" | "no_attempts_left" | "unavailable" | "no_such_item", ...}
    */
-  async verifyOwnership(sessionId, args) {
+  async verifyOwnership(sessionId, args, ip = "") {
     const { limits } = this.config;
     const item = (await this.allItems()).get(String(args.item_id || ""));
     if (!item) {
       return { result: "no_such_item", message: "This desk has no item with that id." };
     }
-    const status = await this.itemStatus(item.id);
+    const scope = this.scopeFor(item.id, ip);
+    const status = await this.itemStatus(scope);
     if (status === "locked") {
       return { result: "locked", message: "This item is locked after too many wrong answers. The owner can visit the desk in person with photo ID." };
     }
@@ -316,7 +340,7 @@ export class DeskService {
       return { result: "unavailable", message: "This item is no longer available to claim." };
     }
     const sessionKey = `att:s:${sessionId}:${item.id}`;
-    const dayKey = `att:d:${item.id}:${isoDate(this.now())}`;
+    const dayKey = `att:d:${scope}:${isoDate(this.now())}`;
     if (((await this.store.get(sessionKey)) || 0) >= limits.attemptsPerSession) {
       return { result: "no_attempts_left", message: "No attempts left for this item in this session." };
     }
@@ -337,7 +361,7 @@ export class DeskService {
     if (correct >= this.minCorrectFor(item.questions.length)) {
       const token = Secrets.token();
       const ttl = this.config.claim.verificationTtlMinutes * 60;
-      await this.store.set(`verified:${Secrets.sha256Exact(token)}`, { itemId: item.id }, ttl);
+      await this.store.set(`verified:${Secrets.sha256Exact(token)}`, { itemId: item.id, scope }, ttl);
       await this.store.del(sessionKey);
       return {
         result: "match",
@@ -347,9 +371,10 @@ export class DeskService {
       };
     }
 
-    const failures = await this.store.incr(`fail:${item.id}`, this.demoTtl(item.id));
+    const failures = await this.store.incr(`fail:${scope}`, this.demoTtl(item.id));
     if (failures >= limits.lockAfterFailures) {
-      await this.store.set(`locked:${item.id}`, { at: this.now().toISOString(), failures }, this.demoTtl(item.id));
+      await this.store.set(`locked:${scope}`, { at: this.now().toISOString(), failures }, this.demoTtl(item.id));
+      if (scope !== item.id) await this.store.set(`lastscope:${item.id}`, scope, this.demoTtl(item.id));
       await this.store.push("alerts", {
         type: "item_locked",
         item_id: item.id,
@@ -405,15 +430,17 @@ export class DeskService {
     if (!verified || verified.itemId !== itemId) {
       return { ok: false, reason: "The ownership check has expired or does not match this item. Check ownership again." };
     }
-    if ((await this.itemStatus(itemId)) !== "held") {
+    const scope = verified.scope || itemId;
+    if ((await this.itemStatus(scope)) !== "held") {
       return { ok: false, reason: "This item is no longer available to claim." };
     }
     await this.store.del(key); // single use
     const code = Secrets.claimCode();
     const ttl = this.config.claim.codeTtlHours * 60 * 60;
     const expires = new Date(this.now().getTime() + ttl * 1000).toISOString();
-    await this.store.set(`claim:${Secrets.sha256(code)}`, { itemId, name, phone, created: this.now().toISOString(), expires }, ttl);
-    await this.store.set(`status:${itemId}`, "claim_pending", this.demoTtl(itemId));
+    await this.store.set(`claim:${Secrets.sha256(code)}`, { itemId, scope, name, phone, created: this.now().toISOString(), expires }, ttl);
+    await this.store.set(`status:${scope}`, "claim_pending", this.demoTtl(itemId));
+    if (scope !== itemId) await this.store.set(`lastscope:${itemId}`, scope, this.demoTtl(itemId));
     return {
       ok: true,
       claim_code: code,
@@ -437,7 +464,7 @@ export class DeskService {
       return { ok: false, reason: "Unknown or expired code." };
     }
     await this.store.del(key);
-    await this.store.set(`status:${claim.itemId}`, "claimed", this.demoTtl(claim.itemId));
+    await this.store.set(`status:${claim.scope || claim.itemId}`, "claimed", this.demoTtl(claim.itemId));
     return { ok: true, item_id: claim.itemId, name: claim.name, phone: claim.phone, check: "Check the photo ID matches this name before handing over the item." };
   }
 

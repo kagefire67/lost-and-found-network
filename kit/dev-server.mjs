@@ -108,7 +108,7 @@ const server = http.createServer(async (req, res) => {
     }
     const headers = {};
     for (const [k, v] of Object.entries(req.headers)) headers[k.toLowerCase()] = String(v);
-    const out = await api.handle({ method: req.method, path: url.pathname, headers, body });
+    const out = await api.handle({ method: req.method, path: url.pathname, headers, body, ip: req.socket.remoteAddress || "" });
     res.writeHead(out.status, out.headers).end(out.body);
     console.log(`${req.method} ${url.pathname} -> ${out.status}`);
     return;

@@ -145,8 +145,8 @@ export class DeskHttpApi {
       const args = msg.params?.arguments || {};
       if (!allowed.includes(name)) return DeskHttpApi.json(200, DeskHttpApi.rpcError(id, -32602, `Unknown tool: ${name}`), cors);
       let result;
-      if (name === "search_items") result = await this.service.searchItems(sessionId, args);
-      else if (name === "verify_ownership") result = await this.service.verifyOwnership(sessionId, args);
+      if (name === "search_items") result = await this.service.searchItems(sessionId, args, request.ip || "");
+      else if (name === "verify_ownership") result = await this.service.verifyOwnership(sessionId, args, request.ip || "");
       else return DeskHttpApi.json(200, DeskHttpApi.rpcError(id, -32602, `Unknown tool: ${name}`), cors);
       const isError = result.ok === false;
       return DeskHttpApi.json(200, DeskHttpApi.rpcResult(id, {
