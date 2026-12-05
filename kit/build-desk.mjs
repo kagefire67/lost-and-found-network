@@ -120,6 +120,33 @@ function serverCard(config, url) {
   };
 }
 
+/**
+ * The desk's A2A agent card (application/a2a-agent-card+json), pointing at its MCP server.
+ *
+ * :param config: The desk's desk.config.json.
+ * :param url: The desk's public address, without a trailing slash.
+ * :return: The card.
+ */
+function agentCard(config, url) {
+  const card = serverCard(config, url);
+  return {
+    name: card.title,
+    description: card.description,
+    version: card.version,
+    url: `${url}/api/mcp`,
+    supportedInterfaces: [{ protocolBinding: "MCP", protocolVersion: "2025-06-18", url: `${url}/api/mcp` }],
+    provider: { organization: `${config.name.en} (fictional demo)`, url: `${url}/` },
+    documentationUrl: "https://github.com/kagefire67/lost-and-found-network",
+    capabilities: { streaming: false },
+    defaultInputModes: ["application/json"],
+    defaultOutputModes: ["application/json"],
+    skills: [
+      { id: "search_items", name: "Search found items", description: "Search by category, colour, date range and area. Returns item numbers and ownership questions, never item descriptions.", tags: ["lost-and-found", "search"] },
+      { id: "verify_ownership", name: "Check ownership", description: "Check a claimant's answers to an item's hidden questions on the desk's server. Returns only match or no match, with attempt limits and lockout.", tags: ["lost-and-found", "verification"] },
+    ],
+  };
+}
+
 /** The agent-manifest.json for a desk. */
 function manifest(config, values) {
   return {
@@ -232,6 +259,9 @@ export async function buildDesk({ orgDir, publicUrl = null, out = null }) {
   // server. The index checks: $schema, a "namespace/name" name, description, version, remotes.
   await mkdir(path.join(outDir, ".well-known"), { recursive: true });
   await writeFile(path.join(outDir, ".well-known", "mcp-server-card.json"), `${JSON.stringify(serverCard(config, url), null, 2)}\n`);
+  // The same desk as an A2A agent card, the index form's default type. The desk speaks MCP,
+  // so its one interface names MCP as a custom binding, which the index lists unchecked.
+  await writeFile(path.join(outDir, ".well-known", "agent-card.json"), `${JSON.stringify(agentCard(config, url), null, 2)}\n`);
   // The home site's moving dash field, and the desk's photo if it names one.
   await cp(path.join(ROOT, "home", "glyph-field.js"), path.join(outDir, "glyph-field.js"));
   if (PHOTOS[config.photo]) {

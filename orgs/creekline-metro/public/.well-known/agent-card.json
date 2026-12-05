@@ -1,0 +1,47 @@
+{
+  "name": "Creekline Metro lost and found desk",
+  "description": "Items left on Creekline Metro trains and in its stations. Search found items by category, colour, date and area, and check ownership with questions only the owner can answer. Item descriptions are never published. Demo: Creekline Metro is a fictional organisation.",
+  "version": "0.1.0",
+  "url": "http://[::1]:8083/api/mcp",
+  "supportedInterfaces": [
+    {
+      "protocolBinding": "MCP",
+      "protocolVersion": "2025-06-18",
+      "url": "http://[::1]:8083/api/mcp"
+    }
+  ],
+  "provider": {
+    "organization": "Creekline Metro (fictional demo)",
+    "url": "http://[::1]:8083/"
+  },
+  "documentationUrl": "https://github.com/kagefire67/lost-and-found-network",
+  "capabilities": {
+    "streaming": false
+  },
+  "defaultInputModes": [
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "search_items",
+      "name": "Search found items",
+      "description": "Search by category, colour, date range and area. Returns item numbers and ownership questions, never item descriptions.",
+      "tags": [
+        "lost-and-found",
+        "search"
+      ]
+    },
+    {
+      "id": "verify_ownership",
+      "name": "Check ownership",
+      "description": "Check a claimant's answers to an item's hidden questions on the desk's server. Returns only match or no match, with attempt limits and lockout.",
+      "tags": [
+        "lost-and-found",
+        "verification"
+      ]
+    }
+  ]
+}
