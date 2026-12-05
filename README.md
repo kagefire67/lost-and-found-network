@@ -284,6 +284,20 @@ list if DemoVendor goes down.
 
 See [CONFORMANCE.md](CONFORMANCE.md) for each check and how to see it.
 
+## Listed in the NANDA Index
+
+All three desks are listed in the [NANDA Index](https://nandaindex.org), so any agent on
+the web can find them, not only my home site:
+
+| Desk | Index entry | Agent card |
+|---|---|---|
+| Sandline Taxi | [sandline-taxi-desk](https://api.nandaindex.org/api/v1/index/sandline-taxi-desk) | [agent-card.json](https://sandline-taxi-desk.vercel.app/.well-known/agent-card.json) |
+| Creekline Metro | [creekline-metro-desk](https://api.nandaindex.org/api/v1/index/creekline-metro-desk) | [agent-card.json](https://creekline-metro-desk.vercel.app/.well-known/agent-card.json) |
+| Oasis Mall | [oasis-mall-desk](https://api.nandaindex.org/api/v1/index/oasis-mall-desk) | [agent-card.json](https://oasis-mall-desk.vercel.app/.well-known/agent-card.json) |
+
+Each desk also publishes an MCP server card at `/.well-known/mcp-server-card.json`. The
+desks speak MCP, so the index reads their cards but does not test the endpoint itself.
+
 ## Layout
 
 | Path | What it is |
